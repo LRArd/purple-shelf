@@ -22,6 +22,11 @@ dialog{background:#000;color:var(--t);border:1px solid var(--v);border-radius:16
 #add{width:60px;height:60px;border-radius:50%;padding:0;font-size:36px;color:#fff}
 .fo{display:block;width:100%;text-align:left;margin:10px 0;border-left:8px solid var(--v);padding:16px}
 .big{width:70%;margin:auto;border-bottom:7px solid var(--v)}
+body{min-height:100vh;background:linear-gradient(var(--bg,#000),#000 420px) #000;transition:background-color .4s}
+button{transition:transform .15s,background-color .2s}button:active,.it:active{transform:scale(.93)}.it{transition:transform .15s}
+dialog[open]{animation:up .3s ease-out}.in{animation:up .25s ease-out}
+@keyframes up{from{opacity:0;transform:translateY(24px)}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style></head><body>
 <h1>Métalist</h1><div class="m" id="count"></div>
 <div class="row" id="nav"></div><input id="q" type="search" placeholder="Chercher un titre">
@@ -99,4 +104,7 @@ const r=indexedDB.open('purple-shelf',1);r.onupgradeneeded=()=>r.result.createOb
 r.onsuccess=()=>{db=r.result;const g=db.transaction('s').objectStore('s').get('d');g.onsuccess=()=>{if(g.result)S=g.result;ok=true;render()}};
 r.onerror=()=>alert('Stockage indisponible. Quitte la navigation privée.');
 navigator.serviceWorker?.register('sw.js');navigator.storage?.persist?.();
+const theme=()=>{const n=new Date().getHours();document.body.style.setProperty('--bg',n<6||n>=22?'#000':n<12?'#3a1f5c':n<18?'#282046':'#3d1440')};
+theme();setInterval(theme,60000);document.addEventListener('visibilitychange',theme);
+document.addEventListener('click',e=>{if(e.target.closest('[data-sec],#view,#fav')){const l=$('list');l.classList.remove('in');void l.offsetWidth;l.classList.add('in')}});
 </script></body></html>
