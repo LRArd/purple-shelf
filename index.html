@@ -2,8 +2,8 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
-<meta name="apple-mobile-web-app-title" content="Purple Shelf">
-<link rel="apple-touch-icon" href="icon.png"><title>Purple Shelf</title>
+<meta name="apple-mobile-web-app-title" content="Métalist">
+<link rel="apple-touch-icon" href="icon.png"><title>Métalist</title>
 <style>
 :root{color-scheme:dark;--v:#8b3dff;--c:#17111f;--t:#f3eefa;--m:#a597b8}
 *{box-sizing:border-box}body{margin:0;background:#000;color:var(--t);font:16px ui-rounded,-apple-system,sans-serif;padding:env(safe-area-inset-top) 14px calc(90px + env(safe-area-inset-bottom))}
@@ -17,31 +17,46 @@ input,select,textarea{width:100%}label{display:block;color:var(--m);font-size:14
 #add{position:fixed;right:16px;bottom:calc(16px + env(safe-area-inset-bottom))}
 dialog{background:#000;color:var(--t);border:1px solid var(--v);border-radius:16px;width:94%;max-height:90vh;padding:16px}
 .s{background:var(--c);border-radius:10px;padding:10px;margin:8px 0}.s .row input{width:80px}
+.grid{column-gap:0}.grid .sh{padding:0 6px;border-bottom:7px solid var(--v)}.grid .it>div:last-child{padding:4px 6px}
+.cv{border:0;border-radius:4px 4px 0 0}
+#add{width:60px;height:60px;border-radius:50%;padding:0;font-size:36px;color:#fff}
+.fo{display:block;width:100%;text-align:left;margin:10px 0;border-left:8px solid var(--v);padding:16px}
+.big{width:70%;margin:auto;border-bottom:7px solid var(--v)}
 </style></head><body>
-<h1>Purple Shelf</h1><div class="m" id="count"></div>
-<div class="row" id="secs"></div><div class="row" id="stats"></div>
-<input id="q" type="search" placeholder="Chercher un titre">
+<h1>Métalist</h1><div class="m" id="count"></div>
+<div class="row" id="nav"></div><input id="q" type="search" placeholder="Chercher un titre">
 <div class="row"><button id="view"></button><button id="fav">Favoris</button><button id="exp">Sauvegarder</button><button id="imp">Restaurer</button></div>
-<div id="list"></div><button id="add" class="p">Ajouter une œuvre</button>
+<div id="list"></div><button id="add" class="p" aria-label="Ajouter une œuvre">+</button>
 <input id="file" type="file" accept=".json" hidden><dialog id="d"></dialog>
 <script>
 const $=id=>document.getElementById(id),ST=['En cours','Terminé','Prévu'];
-let S={secs:['Anime','Film anime','Manga','Manhwa','Manhua','Autre'],items:[],grid:true},sec='',st='',fav=false,db,ok=false;
+let S={secs:['Anime','Film anime','Manga','Manhwa','Manhua','Autre'],items:[],grid:true},sec='',fav=false,db,ok=false;
 const esc=s=>String(s??'').replace(/[&<>"]/g,c=>'&#'+c.charCodeAt(0)+';');
 const unit=s=>/anime/i.test(s)?'épisodes':'chapitres';
 const save=()=>{if(!ok)return;const tx=db.transaction('s','readwrite');tx.objectStore('s').put(S,'d');tx.onerror=tx.onabort=()=>alert('Enregistrement impossible. Vérifie la place libre.')};
+const card=i=>`<div class="it" data-id="${i.id}"><div class="sh">${i.img?`<img class="cv" src="${esc(i.img)}" alt="">`:'<div class="cv"></div>'}</div><div>${i.fav?'★ ':''}${esc(i.title)}</div></div>`;
 function render(){
- const inSec=S.items.filter(i=>!sec||i.sec==sec);
- $('count').textContent=inSec.length+' œuvre(s)';
- $('secs').innerHTML=['',...S.secs].map(s=>`<button data-sec="${esc(s)}" class="${s==sec?'on':''}">${esc(s||'Tout')}</button>`).join('')+'<button data-new>Nouvelle section</button>';
- $('stats').innerHTML=['',...ST].map(s=>`<button data-st="${s}" class="${s==st?'on':''}">${s||'Tous'} ${inSec.filter(i=>!s||i.st==s).length}</button>`).join('');
+ const q=$('q').value.toLowerCase(),home=!sec&&!q&&!fav,all=S.items.filter(i=>!sec||i.sec==sec);
+ $('count').textContent=all.length+' œuvre(s), '+all.filter(i=>i.st=='En cours').length+' en cours';
+ $('nav').innerHTML=sec?`<button data-sec="">Retour</button><b>${esc(sec)}</b><button data-ren>Renommer</button><button data-rm>Supprimer</button>`:'<button data-new>Nouvelle section</button>';
  $('view').textContent=S.grid?'Voir en liste':'Voir en grille';$('fav').className=fav?'on':'';
- const q=$('q').value.toLowerCase(),l=inSec.filter(i=>(!st||i.st==st)&&(!fav||i.fav)&&i.title.toLowerCase().includes(q));
- $('list').className=S.grid?'grid':'list';
- $('list').innerHTML=l.map(i=>`<div class="it" data-id="${i.id}">${i.img?`<img class="cv" src="${esc(i.img)}" alt="">`:'<div class="cv"></div>'}<div>${i.fav?'★ ':''}${esc(i.title)}<div class="m">${i.st}</div></div></div>`).join('')||'<p class="m">Rien ici pour l’instant. Ajoute une œuvre.</p>';
+ const l=all.filter(i=>(!fav||i.fav)&&i.title.toLowerCase().includes(q));
+ $('list').innerHTML=home?S.secs.map(s=>{const a=S.items.filter(i=>i.sec==s);return `<button class="fo" data-sec="${esc(s)}">${esc(s)}<div class="m">${ST.map(t=>t+' : '+a.filter(i=>i.st==t).length).join(', ')}</div></button>`}).join('')
+ :ST.map(t=>{const a=l.filter(i=>i.st==t);return `<h3>${t} (${a.length})</h3><div class="${S.grid?'grid':'list'}">${a.map(card).join('')}</div>`}).join('');
+}
+function view(id){
+ const o=S.items.find(i=>i.id==id),d=$('d'),u=unit(o.sec);d.oninput=d.onchange=null;
+ const draw=()=>{d.innerHTML=`${o.img?`<img class="cv big" src="${esc(o.img)}" alt="">`:''}<h2>${o.fav?'★ ':''}${esc(o.title)}</h2><div class="m">${esc(o.sec)}, ${esc(o.st)}</div>
+${o.seasons.map((s,n)=>`<div class="s">Saison ${n+1} <span class="m">${esc(s.st||o.st)}</span><div class="row"><button data-n="${n}" data-p="-1">−1</button><b>${+s.v||0} / ${+s.n||'?'} ${u}</b><button class="p" data-n="${n}" data-p="1">+1</button></div></div>`).join('')}
+${o.where?`<p>Où : ${/^https?:\/\//i.test(o.where)?`<a style="color:#b98aff" href="${esc(o.where)}" target="_blank" rel="noopener">ouvrir le lien</a>`:esc(o.where)}</p>`:''}<p style="white-space:pre-wrap">${esc(o.note)}</p>
+<div class="row"><button class="p" data-a="mod">Modifier</button><button data-a="no">Fermer</button></div>`};
+ d.onclick=e=>{const x=e.target.dataset;
+  if(x.p){const s=o.seasons[x.n];s.v=Math.max(0,(+s.v||0)+ +x.p);if(+s.n)s.v=Math.min(s.v,+s.n);save();draw()}
+  if(x.a=='mod'){d.close();edit(o.id)}if(x.a=='no'){d.close();render()}};
+ draw();d.showModal();
 }
 function edit(id){
- const o=S.items.find(i=>i.id==id),w=o?structuredClone(o):{id:Date.now(),title:'',sec:sec||S.secs[0],st:st||'',seasons:[{n:'',v:0}],where:'',note:'',img:''};
+ const o=S.items.find(i=>i.id==id),w=o?structuredClone(o):{id:Date.now(),title:'',sec:sec||S.secs[0],st:'',seasons:[{n:'',v:0}],where:'',note:'',img:''};
  const d=$('d'),opt=(a,v)=>a.map(x=>`<option ${x==v?'selected':''}>${esc(x)}</option>`).join('');
  const draw=()=>{const u=unit(w.sec),link=/^https?:\/\//i.test(w.where);
   d.innerHTML=`${w.img?`<img class="cv" style="width:130px" src="${esc(w.img)}" alt="">`:''}
@@ -49,7 +64,7 @@ function edit(id){
 <label>Titre</label><input data-k="title" value="${esc(w.title)}">
 <label>Section</label><select data-k="sec">${opt(S.secs,w.sec)}</select>
 <label>Statut</label><select data-k="st"><option value="">Choisir</option>${opt(ST,w.st)}</select>
-<label>Progression</label>${w.seasons.map((s,n)=>`<div class="s">Saison ${n+1}<div class="row"><input type="number" inputmode="numeric" min="0" data-s="${n}" data-f="v" value="${s.v}"> sur <input type="number" inputmode="numeric" min="0" data-s="${n}" data-f="n" value="${s.n}"></div><span class="m">${u} : faits, puis total</span></div>`).join('')}
+<label>Progression</label>${w.seasons.map((s,n)=>`<div class="s">Saison ${n+1}<select data-s="${n}" data-f="st">${opt(ST,s.st||w.st)}</select><div class="row"><input type="number" inputmode="numeric" min="0" data-s="${n}" data-f="v" value="${s.v}"> sur <input type="number" inputmode="numeric" min="0" data-s="${n}" data-f="n" value="${s.n}"></div><span class="m">${u} : faits, puis total</span></div>`).join('')}
 <button data-a="season">Ajouter une saison</button>
 <label>Où lire ou regarder (nom ou lien)</label><input data-k="where" value="${esc(w.where)}">
 ${link?`<p><a style="color:#b98aff" href="${esc(w.where)}" target="_blank" rel="noopener">Ouvrir le lien</a></p>`:''}
@@ -59,7 +74,7 @@ ${link?`<p><a style="color:#b98aff" href="${esc(w.where)}" target="_blank" rel="
  d.oninput=e=>{const t=e.target;if(t.dataset.k)w[t.dataset.k]=t.value;if(t.dataset.s)w.seasons[t.dataset.s][t.dataset.f]=t.value};
  d.onchange=async e=>{if(e.target.id=='pic'&&e.target.files[0]){const b=await createImageBitmap(e.target.files[0]),c=document.createElement('canvas'),k=Math.min(1,500/b.width);c.width=b.width*k;c.height=b.height*k;c.getContext('2d').drawImage(b,0,0,c.width,c.height);w.img=c.toDataURL('image/jpeg',.8);draw()}else if(['sec','where'].includes(e.target.dataset.k))draw()};
  d.onclick=e=>{const a=e.target.dataset.a;if(!a)return;
-  if(a=='season'){w.seasons.push({n:'',v:0});return draw()}
+  if(a=='season'){w.seasons.push({n:'',v:0,st:'Prévu'});return draw()}
   if(a=='fav'){w.fav=!w.fav;return draw()}
   if(a=='ok'){if(!w.title.trim()||!w.st)return alert('Ajoute un titre et choisis un statut.');o?Object.assign(o,w):S.items.unshift(w)}
   if(a=='del'){if(!confirm('Supprimer cette œuvre ?'))return;S.items=S.items.filter(i=>i!=o)}
@@ -68,9 +83,10 @@ ${link?`<p><a style="color:#b98aff" href="${esc(w.where)}" target="_blank" rel="
 }
 document.body.addEventListener('click',e=>{if(!ok||e.target.closest('dialog'))return;
  const b=e.target.closest('button,[data-id]');if(!b)return;const x=b.dataset;
- if(x.id)return edit(x.id);
+ if(x.id)return view(x.id);
  if(b.id=='add')return edit();
- if('sec'in x)sec=x.sec;if('st'in x)st=x.st;
+ if('sec'in x)sec=x.sec;if('ren'in x){const n=prompt('Nouveau nom',sec)?.trim();if(n&&!S.secs.includes(n)){S.items.forEach(i=>{if(i.sec==sec)i.sec=n});S.secs[S.secs.indexOf(sec)]=n;sec=n;save()}}
+ if('rm'in x){if(S.items.some(i=>i.sec==sec))alert('Déplace ou supprime d’abord les œuvres de cette section.');else if(S.secs.length>1&&confirm('Supprimer cette section ?')){S.secs=S.secs.filter(s=>s!=sec);sec='';save()}}
  if('new'in x){const n=prompt('Nom de la section')?.trim();if(n&&!S.secs.includes(n)){S.secs.push(n);sec=n;save()}}
  if(b.id=='view'){S.grid=!S.grid;save()}if(b.id=='fav')fav=!fav;
  if(b.id=='imp')$('file').click();
@@ -78,7 +94,7 @@ document.body.addEventListener('click',e=>{if(!ok||e.target.closest('dialog'))re
   if(navigator.canShare?.({files:[f]}))navigator.share({files:[f]}).catch(()=>{});else{const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=f.name;a.click()}}
  render()});
 $('q').oninput=render;
-$('file').onchange=async e=>{try{const n=JSON.parse(await e.target.files[0].text());if(!Array.isArray(n.items)||!Array.isArray(n.secs))throw 0;if(confirm('Remplacer ta bibliothèque par cette sauvegarde ?')){n.items.forEach(i=>i.id=Number(i.id));S=n;save();render()}}catch{alert('Ce fichier n’est pas une sauvegarde Purple Shelf.')}e.target.value=''};
+$('file').onchange=async e=>{try{const n=JSON.parse(await e.target.files[0].text());if(!Array.isArray(n.items)||!Array.isArray(n.secs))throw 0;if(confirm('Remplacer ta bibliothèque par cette sauvegarde ?')){n.items.forEach(i=>i.id=Number(i.id));S=n;save();render()}}catch{alert('Ce fichier n’est pas une sauvegarde Métalist.')}e.target.value=''};
 const r=indexedDB.open('purple-shelf',1);r.onupgradeneeded=()=>r.result.createObjectStore('s');
 r.onsuccess=()=>{db=r.result;const g=db.transaction('s').objectStore('s').get('d');g.onsuccess=()=>{if(g.result)S=g.result;ok=true;render()}};
 r.onerror=()=>alert('Stockage indisponible. Quitte la navigation privée.');
