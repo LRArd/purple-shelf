@@ -35,13 +35,13 @@ dialog[open]{animation:up .3s ease-out}.in{animation:up .25s ease-out}
 <input id="file" type="file" accept=".json" hidden><dialog id="d"></dialog>
 <script>
 const $=id=>document.getElementById(id),ST=['En cours','Terminé','Prévu'];
-let S={secs:['Anime','Film anime','Manga','Manhwa','Manhua','Autre'],items:[],grid:true},sec='',fav=false,db,ok=false;
+let S={secs:[],items:[],grid:true},sec='',fav=false,db,ok=false;
 const esc=s=>String(s??'').replace(/[&<>"]/g,c=>'&#'+c.charCodeAt(0)+';');
 const conf=s=>S.cfg?.[s]||{type:/film/i.test(s)?'film':/anime/i.test(s)?'épisodes':'chapitres',color:'#8b3dff'},unit=s=>conf(s).type;
 const tint=s=>{const c=ST.indexOf(s);return ['#b07cff','#3ddc84','#ff4d5e'][c]||'inherit'},tag=(s,t=s)=>`<span style="color:${tint(s)}">${esc(t)}</span>`;
 function sett(old){
  const d=$('d'),c=old?conf(old):{type:'chapitres',color:'#8b3dff'};d.oninput=d.onchange=null;
- d.innerHTML=`<label>Nom de la section</label><input id="sn" value="${esc(old||'')}"><label>Couleur</label><input id="sc" type="color" style="height:48px" value="${esc(c.color)}">
+ d.innerHTML=`<label>Nom de la catégorie</label><input id="sn" value="${esc(old||'')}"><label>Couleur</label><input id="sc" type="color" style="height:48px" value="${esc(c.color)}">
 <label>Comment suivre la progression ?</label><select id="st">${[['chapitres','Par chapitres'],['tomes','Par tomes'],['épisodes','Par épisodes'],['film','Long métrage (sans progression)']].map(a=>`<option value="${a[0]}" ${a[0]==c.type?'selected':''}>${a[1]}</option>`).join('')}</select>
 <div class="row"><button class="p" data-a="ok">Enregistrer</button><button data-a="no">Fermer</button></div>`;
  d.onclick=e=>{const a=e.target.dataset.a;if(!a)return;
@@ -56,15 +56,17 @@ const card=i=>`<div class="it" data-id="${i.id}"><div class="sh" style="border-c
 function render(){
  const q=$('q').value.toLowerCase(),home=!sec&&!q&&!fav,all=S.items.filter(i=>!sec||i.sec==sec);
  $('count').textContent=all.length+' œuvre(s), '+all.filter(i=>i.st=='En cours').length+' en cours';
- $('nav').innerHTML=sec?`<button data-sec="">Retour</button><b>${esc(sec)}</b><button data-ren>Réglages</button><button data-rm>Supprimer</button>`:'<button data-new>Nouvelle section</button>';
+ $('nav').innerHTML=sec?`<button data-sec="">Retour</button><b>${esc(sec)}</b><button data-ren>Réglages</button><button data-rm>Supprimer</button>`:'<button data-new>Nouvelle catégorie</button>';
  $('view').textContent=S.grid?'Voir en liste':'Voir en grille';$('fav').className=fav?'on':'';
- const l=all.filter(i=>(!fav||i.fav)&&i.title.toLowerCase().includes(q));
+ const l=all.filter(i=>(!fav||i.fav)&&(i.title+' '+(i.alt||'')).toLowerCase().includes(q));
  $('list').innerHTML=home?S.secs.map(s=>{const a=S.items.filter(i=>i.sec==s);return `<button class="fo" style="border-left-color:${esc(conf(s).color)}" data-sec="${esc(s)}">${esc(s)}<div class="m">${ST.map(t=>tag(t,t+' : '+a.filter(i=>i.st==t).length)).join(', ')}</div></button>`}).join('')
  :ST.map(t=>{const a=l.filter(i=>i.st==t);return `<h3>${tag(t,t+' ('+a.length+')')}</h3><div class="${S.grid?'grid':'list'}">${a.map(card).join('')}</div>`}).join('');
+ $('add').hidden=!S.secs.length;
+ if(!S.secs.length){$('nav').innerHTML='';$('list').innerHTML='<div style="text-align:center;padding:18vh 0"><p>Crée une catégorie pour commencer à ajouter une œuvre.</p><button class="p" data-new>Créer une catégorie</button></div>'}
 }
 function view(id){
  const o=S.items.find(i=>i.id==id),d=$('d'),u=unit(o.sec);d.oninput=d.onchange=null;
- const draw=()=>{d.innerHTML=`${o.img?`<img class="cv big" src="${esc(o.img)}" alt="">`:''}<h2>${o.fav?'★ ':''}${esc(o.title)}</h2><div class="m">${esc(o.sec)}, ${tag(o.st)}</div>
+ const draw=()=>{d.innerHTML=`${o.img?`<img class="cv big" src="${esc(o.img)}" alt="">`:''}<h2>${o.fav?'★ ':''}${esc(o.title)}</h2><div class="m" style="white-space:pre-line">${esc(o.alt)}</div><div class="m">${esc(o.sec)}, ${tag(o.st)}</div>
 ${u=='film'?'':o.seasons.map((s,n)=>`<div class="s">Saison ${n+1} ${tag(s.st||o.st)}<div class="row"><button data-n="${n}" data-p="-1">−1</button><b>${+s.v||0} / ${+s.n||'?'} ${u}</b><button class="p" data-n="${n}" data-p="1">+1</button></div></div>`).join('')}
 ${o.where?`<p>Où : ${/^https?:\/\//i.test(o.where)?`<a style="color:#b98aff" href="${esc(o.where)}" target="_blank" rel="noopener">ouvrir le lien</a>`:esc(o.where)}</p>`:''}<p style="white-space:pre-wrap">${esc(o.note)}</p>
 <div class="row"><button class="p" data-a="mod">Modifier</button><button data-a="no">Fermer</button></div>`};
@@ -80,7 +82,8 @@ function edit(id){
   d.innerHTML=`${w.img?`<img class="cv" style="width:130px" src="${esc(w.img)}" alt="">`:''}
 <label>Image</label><input type="file" accept="image/*" id="pic">
 <label>Titre</label><input data-k="title" value="${esc(w.title)}">
-<label>Section</label><select data-k="sec">${opt(S.secs,w.sec)}</select>
+<label>Autres noms (un par ligne : français, anglais, japonais…)</label><textarea data-k="alt" rows="3">${esc(w.alt)}</textarea>
+<label>Catégorie</label><select data-k="sec">${opt(S.secs,w.sec)}</select>
 <label>Statut</label><select data-k="st"><option value="">Choisir</option>${opt(ST,w.st)}</select>
 ${u=='film'?'':'<label>Progression</label>'+w.seasons.map((s,n)=>`<div class="s">Saison ${n+1}<select data-s="${n}" data-f="st">${opt(ST,s.st||w.st)}</select><div class="row"><input type="number" inputmode="numeric" min="0" data-s="${n}" data-f="v" value="${s.v}"> sur <input type="number" inputmode="numeric" min="0" data-s="${n}" data-f="n" value="${s.n}"></div><span class="m">${u} : faits, puis total</span></div>`).join('')+'<button data-a="season">Ajouter une saison</button>'}
 <label>Où lire ou regarder (nom ou lien)</label><input data-k="where" value="${esc(w.where)}">
@@ -103,10 +106,10 @@ document.body.addEventListener('click',e=>{if(!ok||e.target.closest('dialog'))re
  if(x.id)return view(x.id);
  if(b.id=='add')return edit();
  if('sec'in x)sec=x.sec;if('ren'in x){const n=prompt('Nouveau nom',sec)?.trim();if(n&&!S.secs.includes(n)){S.items.forEach(i=>{if(i.sec==sec)i.sec=n});S.secs[S.secs.indexOf(sec)]=n;sec=n;save()}}
- if('rm'in x){if(S.items.some(i=>i.sec==sec))alert('Déplace ou supprime d’abord les œuvres de cette section.');else if(S.secs.length>1&&confirm('Supprimer cette section ?')){S.secs=S.secs.filter(s=>s!=sec);sec='';save()}}
+ if('rm'in x){if(S.items.some(i=>i.sec==sec))alert('Déplace ou supprime d’abord les œuvres de cette catégorie.');else if(confirm('Supprimer cette catégorie ?')){S.secs=S.secs.filter(s=>s!=sec);sec='';save()}}
  if('new'in x)return sett();if('ren'in x)return sett(sec);
- if('rm'in x){if(S.items.some(i=>i.sec==sec))alert('Déplace ou supprime d’abord les œuvres de cette section.');else if(S.secs.length>1&&confirm('Supprimer cette section ?')){S.secs=S.secs.filter(s=>s!=sec);sec='';save()}}
- if('new'in x){const n=prompt('Nom de la section')?.trim();if(n&&!S.secs.includes(n)){S.secs.push(n);sec=n;save()}}
+ if('rm'in x){if(S.items.some(i=>i.sec==sec))alert('Déplace ou supprime d’abord les œuvres de cette catégorie.');else if(confirm('Supprimer cette catégorie ?')){S.secs=S.secs.filter(s=>s!=sec);sec='';save()}}
+ if('new'in x){const n=prompt('Nom de la catégorie')?.trim();if(n&&!S.secs.includes(n)){S.secs.push(n);sec=n;save()}}
  if(b.id=='view'){S.grid=!S.grid;save()}if(b.id=='fav')fav=!fav;
  if(b.id=='imp')$('file').click();
  if(b.id=='exp'){const f=new File([JSON.stringify(S)],'purple-shelf-sauvegarde.json',{type:'application/json'});
