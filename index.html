@@ -27,6 +27,9 @@ button{transition:transform .15s,background-color .2s}button:active,.it:active{t
 dialog[open]{animation:up .3s ease-out}.in{animation:up .25s ease-out}
 @keyframes up{from{opacity:0;transform:translateY(24px)}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+dialog{position:fixed;inset:0;margin:0;width:100%;height:100%;max-width:none;max-height:none;border:0;border-radius:0;padding:0 16px calc(24px + env(safe-area-inset-bottom))}
+.top{position:sticky;top:0;z-index:1;background:#000;display:flex;justify-content:space-between;padding:calc(10px + env(safe-area-inset-top)) 0 10px}
+.back{font-size:24px;line-height:1;min-width:48px}
 </style></head><body>
 <h1>Métalist</h1><div class="m" id="count"></div>
 <div class="row" id="nav"></div><input id="q" type="search" placeholder="Chercher un titre">
@@ -41,15 +44,15 @@ const conf=s=>S.cfg?.[s]||{type:/film/i.test(s)?'film':/anime/i.test(s)?'épisod
 const tint=s=>{const c=ST.indexOf(s);return ['#b07cff','#3ddc84','#ff4d5e'][c]||'inherit'},tag=(s,t=s)=>`<span style="color:${tint(s)}">${esc(t)}</span>`;
 function sett(old){
  const d=$('d'),c=old?conf(old):{type:'chapitres',color:'#8b3dff'};d.oninput=d.onchange=null;
- d.innerHTML=`<label>Nom de la catégorie</label><input id="sn" value="${esc(old||'')}"><label>Couleur</label><input id="sc" type="color" style="height:48px" value="${esc(c.color)}">
+ d.innerHTML=`<div class="top"><button class="back" data-a="no" aria-label="Retour">←</button></div><label>Nom de la catégorie</label><input id="sn" value="${esc(old||'')}"><label>Couleur</label><input id="sc" type="color" style="height:48px" value="${esc(c.color)}">
 <label>Comment suivre la progression ?</label><select id="st">${[['chapitres','Par chapitres'],['tomes','Par tomes'],['épisodes','Par épisodes'],['film','Long métrage (sans progression)']].map(a=>`<option value="${a[0]}" ${a[0]==c.type?'selected':''}>${a[1]}</option>`).join('')}</select>
-<div class="row"><button class="p" data-a="ok">Enregistrer</button><button data-a="no">Fermer</button></div>`;
+<div class="row"><button class="p" data-a="ok">Enregistrer</button></div>`;
  d.onclick=e=>{const a=e.target.dataset.a;if(!a)return;
   if(a=='ok'){const n=$('sn').value.trim();if(!n||(n!=old&&S.secs.includes(n)))return alert('Choisis un nom qui n’est pas déjà pris.');
    S.cfg||={};if(old){S.items.forEach(i=>{if(i.sec==old)i.sec=n});S.secs[S.secs.indexOf(old)]=n;delete S.cfg[old]}else S.secs.push(n);
    S.cfg[n]={type:$('st').value,color:$('sc').value};sec=n;save()}
   d.close();render()};
- d.showModal();
+ d.showModal();d.scrollTop=0;
 }
 const save=()=>{if(!ok)return;const tx=db.transaction('s','readwrite');tx.objectStore('s').put(S,'d');tx.onerror=tx.onabort=()=>alert('Enregistrement impossible. Vérifie la place libre.')};
 const card=i=>`<div class="it" data-id="${i.id}"><div class="sh" style="border-color:${esc(conf(i.sec).color)}">${i.img?`<img class="cv" src="${esc(i.img)}" alt="">`:'<div class="cv"></div>'}</div><div>${tag(i.st,'● ')}${i.fav?'★ ':''}${esc(i.title)}</div></div>`;
@@ -66,20 +69,19 @@ function render(){
 }
 function view(id){
  const o=S.items.find(i=>i.id==id),d=$('d'),u=unit(o.sec);d.oninput=d.onchange=null;
- const draw=()=>{d.innerHTML=`${o.img?`<img class="cv big" src="${esc(o.img)}" alt="">`:''}<h2>${o.fav?'★ ':''}${esc(o.title)}</h2><div class="m" style="white-space:pre-line">${esc(o.alt)}</div><div class="m">${esc(o.sec)}, ${tag(o.st)}</div>
+ const draw=()=>{d.innerHTML=`<div class="top"><button class="back" data-a="no" aria-label="Retour">←</button><button class="p" data-a="mod">Modifier</button></div>${o.img?`<img class="cv big" src="${esc(o.img)}" alt="">`:''}<h2>${o.fav?'★ ':''}${esc(o.title)}</h2><div class="m" style="white-space:pre-line">${esc(o.alt)}</div><div class="m">${esc(o.sec)}, ${tag(o.st)}</div>
 ${u=='film'?'':o.seasons.map((s,n)=>`<div class="s">Saison ${n+1} ${tag(s.st||o.st)}<div class="row"><button data-n="${n}" data-p="-1">−1</button><b>${+s.v||0} / ${+s.n||'?'} ${u}</b><button class="p" data-n="${n}" data-p="1">+1</button></div></div>`).join('')}
-${o.where?`<p>Où : ${/^https?:\/\//i.test(o.where)?`<a style="color:#b98aff" href="${esc(o.where)}" target="_blank" rel="noopener">ouvrir le lien</a>`:esc(o.where)}</p>`:''}<p style="white-space:pre-wrap">${esc(o.note)}</p>
-<div class="row"><button class="p" data-a="mod">Modifier</button><button data-a="no">Fermer</button></div>`};
+${o.where?`<p>Où : ${/^https?:\/\//i.test(o.where)?`<a style="color:#b98aff" href="${esc(o.where)}" target="_blank" rel="noopener">ouvrir le lien</a>`:esc(o.where)}</p>`:''}<p style="white-space:pre-wrap">${esc(o.note)}</p>`};
  d.onclick=e=>{const x=e.target.dataset;
   if(x.p){const s=o.seasons[x.n];s.v=Math.max(0,(+s.v||0)+ +x.p);if(+s.n)s.v=Math.min(s.v,+s.n);save();draw()}
   if(x.a=='mod'){d.close();edit(o.id)}if(x.a=='no'){d.close();render()}};
- draw();d.showModal();
+ draw();d.showModal();d.scrollTop=0;
 }
 function edit(id){
  const o=S.items.find(i=>i.id==id),w=o?structuredClone(o):{id:Date.now(),title:'',sec:sec||S.secs[0],st:'',seasons:[{n:'',v:0}],where:'',note:'',img:''};
  const d=$('d'),opt=(a,v)=>a.map(x=>`<option ${x==v?'selected':''}>${esc(x)}</option>`).join('');
  const draw=()=>{const u=unit(w.sec),link=/^https?:\/\//i.test(w.where);
-  d.innerHTML=`${w.img?`<img class="cv" style="width:130px" src="${esc(w.img)}" alt="">`:''}
+  d.innerHTML=`<div class="top"><button class="back" data-a="no" aria-label="Retour">←</button></div>${w.img?`<img class="cv" style="width:130px" src="${esc(w.img)}" alt="">`:''}
 <label>Image</label><input type="file" accept="image/*" id="pic">
 <label>Titre</label><input data-k="title" value="${esc(w.title)}">
 <label>Autres noms (un par ligne : français, anglais, japonais…)</label><textarea data-k="alt" rows="3">${esc(w.alt)}</textarea>
@@ -90,7 +92,7 @@ ${u=='film'?'':'<label>Progression</label>'+w.seasons.map((s,n)=>`<div class="s"
 ${link?`<p><a style="color:#b98aff" href="${esc(w.where)}" target="_blank" rel="noopener">Ouvrir le lien</a></p>`:''}
 <label>Notes personnelles</label><textarea data-k="note" rows="3">${esc(w.note)}</textarea>
 <div class="row"><button data-a="fav" class="${w.fav?'on':''}">Favori</button></div>
-<div class="row"><button class="p" data-a="ok">Enregistrer</button><button data-a="no">Fermer</button>${o?'<button data-a="del">Supprimer</button>':''}</div>`};
+<div class="row"><button class="p" data-a="ok">Enregistrer</button>${o?'<button data-a="del">Supprimer</button>':''}</div>`};
  d.oninput=e=>{const t=e.target;if(t.dataset.k)w[t.dataset.k]=t.value;if(t.dataset.s)w.seasons[t.dataset.s][t.dataset.f]=t.value};
  d.onchange=async e=>{if(e.target.id=='pic'&&e.target.files[0]){const b=await createImageBitmap(e.target.files[0]),c=document.createElement('canvas'),k=Math.min(1,500/b.width);c.width=b.width*k;c.height=b.height*k;c.getContext('2d').drawImage(b,0,0,c.width,c.height);w.img=c.toDataURL('image/jpeg',.8);draw()}else if(['sec','where'].includes(e.target.dataset.k))draw()};
  d.onclick=e=>{const a=e.target.dataset.a;if(!a)return;
@@ -98,8 +100,8 @@ ${link?`<p><a style="color:#b98aff" href="${esc(w.where)}" target="_blank" rel="
   if(a=='fav'){w.fav=!w.fav;return draw()}
   if(a=='ok'){if(!w.title.trim()||!w.st)return alert('Ajoute un titre et choisis un statut.');o?Object.assign(o,w):S.items.unshift(w)}
   if(a=='del'){if(!confirm('Supprimer cette œuvre ?'))return;S.items=S.items.filter(i=>i!=o)}
-  if(a!='no')save();d.close();render()};
- draw();d.showModal();
+  if(a!='no')save();d.close();render();if(o&&a!='del')view(o.id)};
+ draw();d.showModal();d.scrollTop=0;
 }
 document.body.addEventListener('click',e=>{if(!ok||e.target.closest('dialog'))return;
  const b=e.target.closest('button,[data-id]');if(!b)return;const x=b.dataset;
