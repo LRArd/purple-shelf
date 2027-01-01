@@ -45,6 +45,8 @@ html.day body{background:linear-gradient(#a98be8,#f6f1ff 420px) #f6f1ff}
 html.day dialog,html.day .top{background:#f6f1ff}html.day .ask{background:#f6f1fff2}
 html.day button,html.day input,html.day select,html.day textarea{border-color:#cdbdf0}
 html.day .on,html.day .p{background:var(--v);border-color:var(--v)}html.day #fav.on{background:#ffd23f;color:#000}
+.big{border:0}.back:focus{outline:none}h4{margin:16px 0 8px;padding-bottom:4px;border-bottom:1px solid #8b3dff66}
+.total{font-size:30px;font-weight:700;margin:14px 0 4px}
 </style></head><body>
 <h1>Métalist</h1><div class="m" id="count"></div><div class="m" id="last"></div>
 <div class="row" id="nav"></div><input id="q" type="search" placeholder="Chercher un titre">
@@ -71,9 +73,17 @@ function save(what){if(!ok)return;if(what)S.last={what,t:Date.now()};const tx=db
 const card=i=>`<div class="it" data-id="${i.id}"><div class="sh">${i.img?`<img class="cv" src="${esc(i.img)}" alt="">`:'<div class="cv"></div>'}</div><div>${i.fav?'<span class="y">★</span> ':''}${esc(i.title)}<div class="m">${S.group=='pg'?stTag(i):pgTag(i)}</div><div class="m">${stars(i.rate)}</div>${i.st!='Prévu'&&unit(i.sec)!='film'&&prog(i)!='À jour'?`<button class="mini p" data-plus="${i.id}">+1</button>`:''}</div></div>`;
 function cats(){const m=S.csort||'seen',n=s=>S.items.filter(i=>i.sec==s).length,az=(a,b)=>a.localeCompare(b,'fr');
  const f={seen:(a,b)=>(S.seen?.[b]||0)-(S.seen?.[a]||0),az,za:(a,b)=>az(b,a),nb:(a,b)=>n(b)-n(a)}[m];return f?[...S.secs].sort(f):S.secs}
+function blocks(a,by){const wrap=x=>`<div class="${S.grid?'grid':'list'}">${x.map(card).join('')}</div>`;
+ const letter=t=>{const c=t.trim().charAt(0);return /\p{N}/u.test(c)?'*':/\p{L}/u.test(c)?c.normalize('NFD').charAt(0).toUpperCase():'@'};
+ const key={az:i=>letter(i.title),za:i=>letter(i.title),hi:i=>i.fav?'Favoris':note(i),lo:i=>note(i)}[by];
+ if(!key)return wrap(a);
+ const m=new Map();a.forEach(i=>{const k=key(i);m.has(k)?m.get(k).push(i):m.set(k,[i])});
+ return [...m].map(([k,x])=>`<h4>${esc(k)}</h4>${wrap(x)}`).join('')}
+const note=i=>i.rate?i.rate+(i.rate>1?' étoiles':' étoile'):'Sans note';
 function render(){
  const q=$('q').value.toLowerCase(),home=!sec&&!q&&!fav,all=S.items.filter(i=>!sec||i.sec==sec),by=S.sort||'add';
  $('count').textContent=all.length+' œuvre(s)';
+ document.querySelector('h1').hidden=!!sec;$('count').className=sec?'total':'m';
  $('last').textContent=home&&S.last?`Dernière modification : ${S.last.what}, le ${date(S.last.t)}`:'';
  $('nav').innerHTML=sec?`<button data-sec="">Retour</button><b>${esc(sec)}</b><button data-ren>Réglages</button><button data-rm>Supprimer</button>`:'<button data-new>Nouvelle catégorie</button>';
  $('sort').innerHTML=Object.entries(home?CSORT:SORT).map(([k,v])=>`<option value="${k}" ${k==(home?S.csort||'seen':by)?'selected':''}>${v}</option>`).join('');
@@ -86,7 +96,7 @@ function render(){
  const cmp={add:(a,b)=>b.id-a.id,mod:(a,b)=>(b.mod||b.id)-(a.mod||a.id),az,za:(a,b)=>az(b,a),hi:(a,b)=>!!b.fav-!!a.fav||(b.rate||0)-(a.rate||0)||az(a,b),lo:(a,b)=>(a.rate||9)-(b.rate||9)||az(a,b)}[by];
  const l=all.filter(i=>(!fav||i.fav)&&(i.title+'\n'+(i.alt||'')).toLowerCase().includes(q)).sort(cmp);
  $('list').innerHTML=home?cats().map(s=>{const a=S.items.filter(i=>i.sec==s);return `<button class="fo" style="border-left-color:${esc(conf(s).color)}" data-sec="${esc(s)}">${esc(s)}<div class="m">${a.length} œuvre(s)</div></button>`}).join('')
- :groups.map((t,n)=>{if(filt&&t!=filt)return'';const a=l.filter(i=>(S.group=='pg'?prog(i):i.st)==t);return `<h3>${tag(n,t+' ('+a.length+')')}</h3><div class="${S.grid?'grid':'list'}">${a.map(card).join('')}</div>`}).join('');
+ :groups.map((t,n)=>{if(filt&&t!=filt)return'';const a=l.filter(i=>(S.group=='pg'?prog(i):i.st)==t);return `<h3>${tag(n,t+' ('+a.length+')')}</h3>${blocks(a,by)}`}).join('');
  $('add').hidden=!S.secs.length;
  if(!S.secs.length){$('nav').innerHTML='';$('list').innerHTML='<div style="text-align:center;padding:18vh 0"><p>Crée une catégorie pour commencer à ajouter une œuvre.</p><button class="p" data-new>Créer une catégorie</button></div>'}
 }
