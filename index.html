@@ -1,7 +1,7 @@
 <!doctype html><html lang="fr"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Métalist">
 <link rel="apple-touch-icon" href="icon.png"><title>Métalist</title>
 <style>
@@ -30,7 +30,7 @@ dialog[open]{animation:up .3s ease-out}.in{animation:up .25s ease-out}
 dialog{position:fixed;inset:0;margin:0;width:100%;height:100%;max-width:none;max-height:none;border:0;border-radius:0;padding:0 16px calc(24px + env(safe-area-inset-bottom))}
 .top{position:sticky;top:0;z-index:1;background:#000;display:flex;justify-content:space-between;padding:calc(10px + env(safe-area-inset-top)) 0 10px}
 .back{font-size:24px;line-height:1;min-width:48px}
-html{background:var(--bg,#000);overscroll-behavior-y:none}body{overscroll-behavior-y:none;min-height:100dvh}
+html{background:var(--bg,#000)}body{min-height:100dvh}
 *{touch-action:manipulation}
 body{padding-top:calc(env(safe-area-inset-top) + 34px)}.top{padding-top:calc(env(safe-area-inset-top) + 24px)}
 .grid .sh{border:0;padding:0 5px}.y{color:#ffd23f}#fav{color:#ffd23f;border-color:#ffd23f}#fav.on{background:#ffd23f;color:#000}
@@ -47,6 +47,9 @@ html.day button,html.day input,html.day select,html.day textarea{border-color:#c
 html.day .on,html.day .p{background:var(--v);border-color:var(--v)}html.day #fav.on{background:#ffd23f;color:#000}
 .big{border:0}.back:focus{outline:none}h4{margin:16px 0 8px;padding-bottom:4px;border-bottom:1px solid #8b3dff66}
 .total{font-size:30px;font-weight:700;margin:14px 0 4px}
+body::before{content:"";position:fixed;top:0;left:0;right:0;height:env(safe-area-inset-top);background:#2a1247;z-index:2;pointer-events:none}
+html.day body::before{background:#a98be8}html.day .top{background:linear-gradient(#a98be8 env(safe-area-inset-top),#f6f1ff)}
+body{position:relative}body::after{content:"";position:absolute;left:0;right:0;bottom:100%;height:100vh;background:#2a1247}html.day body::after{background:#a98be8}
 </style></head><body>
 <h1>Métalist</h1><div class="m" id="count"></div><div class="m" id="last"></div>
 <div class="row" id="nav"></div><input id="q" type="search" placeholder="Chercher un titre">
