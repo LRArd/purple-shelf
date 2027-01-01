@@ -36,6 +36,8 @@ body{padding-top:calc(env(safe-area-inset-top) + 34px)}.top{padding-top:calc(env
 .grid .sh{border:0;padding:0 5px}.y{color:#ffd23f}#fav{color:#ffd23f;border-color:#ffd23f}#fav.on{background:#ffd23f;color:#000}
 .star{font-size:30px;padding:2px 8px;background:none;border:0}.head{display:flex;justify-content:space-between;align-items:center;gap:8px}
 .ask{position:fixed;inset:0;z-index:5;background:#000d;display:flex;flex-direction:column;justify-content:center;gap:12px;padding:24px;text-align:center}
+#group:not([hidden]),#view:not([hidden]),#fav:not([hidden]){animation:up .3s ease-out}
+.fo{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}.fo.drag{transform:scale(1.04);border-color:var(--v);box-shadow:0 8px 24px #000}
 </style></head><body>
 <h1>Métalist</h1><div class="m" id="count"></div><div class="m" id="last"></div>
 <div class="row" id="nav"></div><input id="q" type="search" placeholder="Chercher un titre">
@@ -45,6 +47,7 @@ body{padding-top:calc(env(safe-area-inset-top) + 34px)}.top{padding-top:calc(env
 <script>
 const $=id=>document.getElementById(id),ST=['En cours','Terminé','Prévu'],PG=['En cours','À jour','À voir'],COL=['#b07cff','#3ddc84','#ff4d5e'];
 const SORT={add:'Ajout récent',mod:'Modifié récemment',az:'A → Z',za:'Z → A',hi:'Mieux notés',lo:'Moins bien notés'};
+const CSORT={seen:'Récemment ouvertes',perso:'Personnalisé',az:'A → Z',za:'Z → A',nb:'Plus d’œuvres'};
 let S={secs:[],items:[],grid:true},sec='',fav=false,db,ok=false;
 const esc=s=>String(s??'').replace(/[&<>"]/g,c=>'&#'+c.charCodeAt(0)+';');
 const conf=s=>S.cfg?.[s]||{type:/film/i.test(s)?'film':/anim/i.test(s)?'épisodes':'chapitres',color:'#8b3dff'},unit=s=>conf(s).type;
@@ -59,18 +62,21 @@ const stTag=o=>tag(ST.indexOf(o.st),o.st),pgTag=o=>{const p=prog(o);return tag(P
 const stars=n=>n?'<span class="y">'+'★'.repeat(n)+'</span>'+'☆'.repeat(5-n):'';
 function save(what){if(!ok)return;if(what)S.last={what,t:Date.now()};const tx=db.transaction('s','readwrite');tx.objectStore('s').put(S,'d');tx.onerror=tx.onabort=()=>alert('Enregistrement impossible. Vérifie la place libre.')}
 const card=i=>`<div class="it" data-id="${i.id}"><div class="sh">${i.img?`<img class="cv" src="${esc(i.img)}" alt="">`:'<div class="cv"></div>'}</div><div>${i.fav?'<span class="y">★</span> ':''}${esc(i.title)}<div class="m">${S.group=='pg'?stTag(i):pgTag(i)}</div><div class="m">${stars(i.rate)}</div></div></div>`;
+function cats(){const m=S.csort||'seen',n=s=>S.items.filter(i=>i.sec==s).length,az=(a,b)=>a.localeCompare(b,'fr');
+ const f={seen:(a,b)=>(S.seen?.[b]||0)-(S.seen?.[a]||0),az,za:(a,b)=>az(b,a),nb:(a,b)=>n(b)-n(a)}[m];return f?[...S.secs].sort(f):S.secs}
 function render(){
  const q=$('q').value.toLowerCase(),home=!sec&&!q&&!fav,all=S.items.filter(i=>!sec||i.sec==sec),by=S.sort||'add';
  $('count').textContent=all.length+' œuvre(s)';
  $('last').textContent=home&&S.last?`Dernière modification : ${S.last.what}, le ${date(S.last.t)}`:'';
  $('nav').innerHTML=sec?`<button data-sec="">Retour</button><b>${esc(sec)}</b><button data-ren>Réglages</button><button data-rm>Supprimer</button>`:'<button data-new>Nouvelle catégorie</button>';
- $('sort').innerHTML=Object.entries(SORT).map(([k,v])=>`<option value="${k}" ${k==by?'selected':''}>${v}</option>`).join('');
+ $('sort').innerHTML=Object.entries(home?CSORT:SORT).map(([k,v])=>`<option value="${k}" ${k==(home?S.csort||'seen':by)?'selected':''}>${v}</option>`).join('');
+ $('sort').dataset.home=home?1:'';$('group').hidden=$('view').hidden=$('fav').hidden=home;
  $('group').textContent=S.group=='pg'?'Groupé : ma progression':'Groupé : statut';
  $('view').textContent=S.grid?'Voir en liste':'Voir en grille';$('fav').className=fav?'on':'';
  const az=(a,b)=>a.title.localeCompare(b.title,'fr');
  const cmp={add:(a,b)=>b.id-a.id,mod:(a,b)=>(b.mod||b.id)-(a.mod||a.id),az,za:(a,b)=>az(b,a),hi:(a,b)=>(b.rate||0)-(a.rate||0),lo:(a,b)=>(a.rate||9)-(b.rate||9)}[by];
  const l=all.filter(i=>(!fav||i.fav)&&(i.title+'\n'+(i.alt||'')).toLowerCase().includes(q)).sort(cmp);
- $('list').innerHTML=home?S.secs.map(s=>{const a=S.items.filter(i=>i.sec==s);return `<button class="fo" style="border-left-color:${esc(conf(s).color)}" data-sec="${esc(s)}">${esc(s)}<div class="m">${a.length} œuvre(s)</div></button>`}).join('')
+ $('list').innerHTML=home?cats().map(s=>{const a=S.items.filter(i=>i.sec==s);return `<button class="fo" style="border-left-color:${esc(conf(s).color)}" data-sec="${esc(s)}">${esc(s)}<div class="m">${a.length} œuvre(s)</div></button>`}).join('')
  :(S.group=='pg'?PG:ST).map((t,n)=>{const a=l.filter(i=>(S.group=='pg'?prog(i):i.st)==t);return `<h3>${tag(n,t+' ('+a.length+')')}</h3><div class="${S.grid?'grid':'list'}">${a.map(card).join('')}</div>`}).join('');
  $('add').hidden=!S.secs.length;
  if(!S.secs.length){$('nav').innerHTML='';$('list').innerHTML='<div style="text-align:center;padding:18vh 0"><p>Crée une catégorie pour commencer à ajouter une œuvre.</p><button class="p" data-new>Créer une catégorie</button></div>'}
@@ -86,7 +92,7 @@ function view(id){
 <div class="head"><h2>${esc(o.title)}</h2><button class="star ${o.fav?'y':''}" data-a="fav" aria-label="Favori">${o.fav?'★':'☆'}</button></div>
 <div class="m" style="white-space:pre-line">${esc(o.alt)}</div><p>${esc(o.sec)}<br>Statut : ${stTag(o)}${o.st=='Prévu'?'':'<br>Ma progression : '+pgTag(o)}</p>
 ${o.st=='Prévu'||u=='film'?'':seasons(o).map((s,n)=>`<div class="s">${u=='épisodes'?'Saison '+(n+1):''}<div class="row"><button data-n="${n}" data-p="-1">−1</button><b>${+s.v||0} / ${+s.n||'?'} ${u}</b><button class="p" data-n="${n}" data-p="1">+1</button></div></div>`).join('')}
-${o.rate?`<p>${stars(o.rate)}</p>`:''}<p style="white-space:pre-wrap">${esc(o.avis)}</p>
+${o.rate?`<p>${stars(o.rate)}</p>`:''}
 ${o.where?`<p>Où : ${/^https?:\/\//i.test(o.where)?`<a style="color:#b98aff" href="${esc(o.where)}" target="_blank" rel="noopener">ouvrir le lien</a>`:esc(o.where)}</p>`:''}<p style="white-space:pre-wrap">${esc(o.note)}</p>`};
  d.onclick=e=>{const x=e.target.dataset;
   if(x.p){o.seasons=seasons(o);const s=o.seasons[x.n];s.v=Math.max(0,(+s.v||0)+ +x.p);if(+s.n)s.v=Math.min(s.v,+s.n);o.pd=o.mod=Date.now();save(o.title);draw()}
@@ -96,12 +102,12 @@ ${o.where?`<p>Où : ${/^https?:\/\//i.test(o.where)?`<a style="color:#b98aff" hr
 }
 function edit(id){
  const o=S.items.find(i=>i.id==id),d=$('d');
- const w=o?structuredClone(o):{id:Date.now(),title:'',alt:'',sec:sec||S.secs[0],st:'',seasons:[{n:'',v:0}],where:'',note:'',avis:'',rate:0,img:''};
+ const w=o?structuredClone(o):{id:Date.now(),title:'',alt:'',sec:sec||S.secs[0],st:'',seasons:[{n:'',v:0}],where:'',note:'',rate:0,img:''};
  let alts=w.alt?w.alt.split('\n'):[];w.seasons=seasons(w);
  const snap=()=>JSON.stringify([w,alts]),start=snap(),count=()=>JSON.stringify(w.seasons),c0=count();
  const opt=(a,v)=>a.map(x=>`<option ${x==v?'selected':''}>${esc(x)}</option>`).join('');
  const draw=()=>{const u=unit(w.sec),y=d.scrollTop;
-  d.innerHTML=`<div class="top">${back}</div>${w.img?`<img class="cv big" src="${esc(w.img)}" alt="">`:''}
+  d.innerHTML=`<div class="top">${back}<button class="back" data-a="reset" aria-label="Réinitialiser les modifications">↺</button></div>${w.img?`<img class="cv big" src="${esc(w.img)}" alt="">`:''}
 <label>Image</label><input type="file" accept="image/*" id="pic">
 <label>Titre</label><div class="row"><input data-k="title" value="${esc(w.title)}" style="flex:1"><button data-a="alt" aria-label="Ajouter un titre">+</button></div>
 ${alts.map((t,n)=>`<input data-alt="${n}" value="${esc(t)}" placeholder="Autre titre" style="margin-bottom:8px">`).join('')}
@@ -110,7 +116,6 @@ ${alts.map((t,n)=>`<input data-alt="${n}" value="${esc(t)}" placeholder="Autre t
 ${w.st=='Prévu'?'':`${u=='film'?'':'<label>Progression</label>'+w.seasons.map((s,n)=>`<div class="s">${u=='épisodes'?'Saison '+(n+1):''}<div class="row"><input type="number" inputmode="numeric" min="0" data-s="${n}" data-f="v" value="${esc(s.v)}"> sur <input type="number" inputmode="numeric" min="0" data-s="${n}" data-f="n" value="${esc(s.n)}"></div><span class="m">${u} : faits, puis total</span></div>`).join('')+(u=='épisodes'?'<button data-a="season">Ajouter une saison</button>':'')}
 ${counted(w)?'':`<label>Ma progression</label><select data-k="pg">${opt(PG,prog(w))}</select>`}`}
 <label>Ma note</label><div>${[1,2,3,4,5].map(n=>`<button class="star ${n<=w.rate?'y':''}" data-r="${n}" aria-label="${n} sur 5">${n<=w.rate?'★':'☆'}</button>`).join('')}</div>
-<label>Mon avis</label><textarea data-k="avis" rows="3">${esc(w.avis)}</textarea>
 <label>Où lire ou regarder (nom ou lien)</label><input data-k="where" value="${esc(w.where)}">
 <label>Notes personnelles</label><textarea data-k="note" rows="3">${esc(w.note)}</textarea>
 <div class="row"><button class="p" data-a="ok">Enregistrer</button>${o?'<button data-a="del">Supprimer</button>':''}</div>`;d.scrollTop=y};
@@ -126,30 +131,32 @@ ${counted(w)?'':`<label>Ma progression</label><select data-k="pg">${opt(PG,prog(
   if(x.a=='alt'){alts.push('');return draw()}
   if(x.a=='season'){w.seasons.push({n:'',v:0});return draw()}
   if(x.a=='ok')done();
+  if(x.a=='reset'&&snap()!=start&&confirm('Réinitialiser les modifications ?'))edit(id);
   if(x.a=='no')leave(snap()!=start,done,exit);
   if(x.a=='del'&&confirm('Supprimer cette œuvre ?')){S.items=S.items.filter(i=>i!=o);save(w.title+' (supprimée)');d.close();render()}};
  d.scrollTop=0;draw();open_();
 }
 function sett(old){
  const d=$('d'),c=old?conf(old):{type:'chapitres',color:'#8b3dff'};d.oninput=d.onchange=null;
- d.innerHTML=`<div class="top">${back}</div><label>Nom de la catégorie</label><input id="sn" value="${esc(old||'')}"><label>Couleur</label><input id="sc" type="color" style="height:48px" value="${esc(c.color)}">
+ d.innerHTML=`<div class="top">${back}<button class="back" data-a="reset" aria-label="Réinitialiser les modifications">↺</button></div><label>Nom de la catégorie</label><input id="sn" value="${esc(old||'')}"><label>Couleur</label><input id="sc" type="color" style="height:48px" value="${esc(c.color)}">
 <label>Comment suivre la progression ?</label><select id="st">${[['chapitres','Par chapitres'],['tomes','Par tomes'],['épisodes','Par épisodes'],['film','Long métrage']].map(a=>`<option value="${a[0]}" ${a[0]==c.type?'selected':''}>${a[1]}</option>`).join('')}</select>
 <div class="row"><button class="p" data-a="ok">Enregistrer</button></div>`;
  const snap=()=>JSON.stringify([$('sn').value,$('sc').value,$('st').value]),start=snap(),quit=()=>{d.close();render()};
  const done=()=>{const n=$('sn').value.trim();if(!n||(n!=old&&S.secs.includes(n)))return alert('Choisis un nom qui n’est pas déjà pris.');
   const cf={type:$('st').value,color:$('sc').value};S.cfg||={};
   if(old){S.items.forEach(i=>{if(i.sec==old)i.sec=n});S.secs[S.secs.indexOf(old)]=n;delete S.cfg[old]}else S.secs.unshift(n);
+  S.seen||={};S.seen[n]=Date.now();
   S.cfg[n]=cf;sec=n;save('catégorie '+n);quit()};
- d.onclick=e=>{const a=e.target.dataset.a;if(a=='ok')done();if(a=='no')leave(snap()!=start,done,quit)};
+ d.onclick=e=>{const a=e.target.dataset.a;if(a=='ok')done();if(a=='reset'&&snap()!=start&&confirm('Réinitialiser les modifications ?'))sett(old);if(a=='no')leave(snap()!=start,done,quit)};
  open_();
 }
 function anim(){const l=$('list');l.classList.remove('in');void l.offsetWidth;l.classList.add('in')}
-document.body.addEventListener('click',e=>{if(!ok||e.target.closest('dialog'))return;
+document.body.addEventListener('click',e=>{if(!ok||moved||e.target.closest('dialog'))return;
  const b=e.target.closest('button,[data-id]');if(!b)return;const x=b.dataset;
  if(x.id)return view(x.id);
  if(b.id=='add')return edit();
  if('new'in x)return sett();if('ren'in x)return sett(sec);
- if('sec'in x){sec=x.sec;if(sec){S.secs=[sec,...S.secs.filter(s=>s!=sec)];save()}scrollTo(0,0)}
+ if('sec'in x){sec=x.sec;fav=false;if(sec){(S.seen||={})[sec]=Date.now();save()}scrollTo(0,0)}
  if('rm'in x){if(S.items.some(i=>i.sec==sec))alert('Déplace ou supprime d’abord les œuvres de cette catégorie.');else if(confirm('Supprimer cette catégorie ?')){S.secs=S.secs.filter(s=>s!=sec);const n=sec;sec='';save('catégorie '+n+' (supprimée)')}}
  if(b.id=='view'){S.grid=!S.grid;save()}if(b.id=='group'){S.group=S.group=='pg'?'st':'pg';save()}if(b.id=='fav')fav=!fav;
  if(b.id=='imp')$('file').click();
@@ -157,12 +164,18 @@ document.body.addEventListener('click',e=>{if(!ok||e.target.closest('dialog'))re
   if(navigator.canShare?.({files:[f]}))navigator.share({files:[f]}).catch(()=>{});else{const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=f.name;a.click()}}
  render();anim()});
 $('q').oninput=render;
-$('sort').onchange=e=>{S.sort=e.target.value;save();render()};
+$('sort').onchange=e=>{const t=e.target;if(t.dataset.home){S.csort=t.value;if(t.value=='perso')alert('Reste appuyé sur une catégorie, puis fais-la glisser.')}else S.sort=t.value;save();render()};
+let hold,drag,moved=false;const L=$('list');
+L.addEventListener('touchstart',e=>{moved=false;const f=e.target.closest('.fo');if(f&&S.csort=='perso')hold=setTimeout(()=>{drag=f;moved=true;f.classList.add('drag')},400)},{passive:true});
+L.addEventListener('touchmove',e=>{if(!drag)return clearTimeout(hold);e.preventDefault();const p=e.touches[0],f=document.elementFromPoint(p.clientX,p.clientY)?.closest('.fo');
+ if(f&&f!=drag){const a=[...L.children];L.insertBefore(drag,a.indexOf(f)>a.indexOf(drag)?f.nextSibling:f)}},{passive:false});
+const drop=()=>{clearTimeout(hold);if(!drag)return;drag.classList.remove('drag');drag=null;S.secs=[...L.querySelectorAll('.fo')].map(f=>f.dataset.sec);save();setTimeout(()=>moved=false,300)};
+L.addEventListener('touchend',drop);L.addEventListener('touchcancel',drop);L.addEventListener('contextmenu',e=>e.preventDefault());
 $('file').onchange=async e=>{try{const n=JSON.parse(await e.target.files[0].text());if(!Array.isArray(n.items)||!Array.isArray(n.secs))throw 0;if(confirm('Remplacer ta bibliothèque par cette sauvegarde ?')){n.items.forEach(i=>{i.id=Number(i.id);i.rate=Math.min(5,Math.max(0,Math.round(i.rate)||0))});S=n;sec='';save();render()}}catch{alert('Ce fichier n’est pas une sauvegarde Métalist.')}e.target.value=''};
 const theme=()=>{const n=new Date().getHours();document.documentElement.style.setProperty('--bg',n<6||n>=22?'#000':n<12?'#3a1f5c':n<18?'#282046':'#3d1440')};
 theme();setInterval(theme,60000);document.addEventListener('visibilitychange',theme);
 const r=indexedDB.open('purple-shelf',1);r.onupgradeneeded=()=>r.result.createObjectStore('s');
-r.onsuccess=()=>{db=r.result;const g=db.transaction('s').objectStore('s').get('d');g.onsuccess=()=>{if(g.result)S=g.result;ok=true;render()}};
+r.onsuccess=()=>{db=r.result;const g=db.transaction('s').objectStore('s').get('d');g.onsuccess=()=>{if(g.result)S=g.result;S.items.forEach(i=>{if(i.avis){i.note=[i.note,i.avis].filter(Boolean).join('\n');delete i.avis}});ok=true;render()}};
 r.onerror=()=>alert('Stockage indisponible. Quitte la navigation privée.');
 navigator.serviceWorker?.register('sw.js');navigator.storage?.persist?.();
 </script></body></html>
