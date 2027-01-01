@@ -38,14 +38,21 @@ body{padding-top:calc(env(safe-area-inset-top) + 34px)}.top{padding-top:calc(env
 .ask{position:fixed;inset:0;z-index:5;background:#000d;display:flex;flex-direction:column;justify-content:center;gap:12px;padding:24px;text-align:center}
 #group:not([hidden]),#view:not([hidden]),#fav:not([hidden]){animation:up .3s ease-out}
 .fo{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}.fo.drag{transform:scale(1.04);border-color:var(--v);box-shadow:0 8px 24px #000}
+html{--s0:#b07cff;--s1:#3ddc84;--s2:#ff4d5e;--y:#ffd23f}
+.y,#fav{color:var(--y)}#fav{border-color:var(--y)}.on,.p{color:#fff}.mini{padding:4px 12px;margin-top:4px;font-size:14px}
+html.day{color-scheme:light;--t:#1c1030;--m:#5d4d78;--c:#fff;--s0:#6d28d9;--s1:#117a43;--s2:#c81e34;--y:#a16207;background:#f6f1ff}
+html.day body{background:linear-gradient(#a98be8,#f6f1ff 420px) #f6f1ff}
+html.day dialog,html.day .top{background:#f6f1ff}html.day .ask{background:#f6f1fff2}
+html.day button,html.day input,html.day select,html.day textarea{border-color:#cdbdf0}
+html.day .on,html.day .p{background:var(--v);border-color:var(--v)}html.day #fav.on{background:#ffd23f;color:#000}
 </style></head><body>
 <h1>Métalist</h1><div class="m" id="count"></div><div class="m" id="last"></div>
 <div class="row" id="nav"></div><input id="q" type="search" placeholder="Chercher un titre">
-<div class="row"><select id="sort" style="width:auto"></select><button id="group"></button><button id="view"></button><button id="fav">Favoris</button><button id="exp">Sauvegarder</button><button id="imp">Restaurer</button></div>
+<div class="row"><select id="sort" style="width:auto"></select><button id="stats">Statistiques</button><button id="rand">Je reprends quoi ?</button><button id="group"></button><button id="view"></button><button id="fav">Favoris</button><button id="exp">Sauvegarder</button><button id="imp">Restaurer</button></div>
 <div id="list"></div><button id="add" class="p" aria-label="Ajouter une œuvre">+</button>
 <input id="file" type="file" accept=".json" hidden><dialog id="d"></dialog>
 <script>
-const $=id=>document.getElementById(id),ST=['En cours','Terminé','Prévu'],PG=['En cours','À jour','À voir'],COL=['#b07cff','#3ddc84','#ff4d5e'];
+const $=id=>document.getElementById(id),ST=['En cours','Terminé','Prévu'],PG=['En cours','À jour','À voir'],COL=['var(--s0)','var(--s1)','var(--s2)'];
 const SORT={add:'Ajout récent',mod:'Modifié récemment',az:'A → Z',za:'Z → A',hi:'Mieux notés',lo:'Moins bien notés'};
 const CSORT={seen:'Récemment ouvertes',perso:'Personnalisé',az:'A → Z',za:'Z → A',nb:'Plus d’œuvres'};
 let S={secs:[],items:[],grid:true},sec='',fav=false,db,ok=false;
@@ -61,7 +68,7 @@ const tag=(c,t)=>`<span style="color:${COL[c]}">${esc(t)}</span>`;
 const stTag=o=>tag(ST.indexOf(o.st),o.st),pgTag=o=>{const p=prog(o);return tag(PG.indexOf(p),p=='À jour'&&o.pd?'À jour le '+date(o.pd):p)};
 const stars=n=>n?'<span class="y">'+'★'.repeat(n)+'</span>'+'☆'.repeat(5-n):'';
 function save(what){if(!ok)return;if(what)S.last={what,t:Date.now()};const tx=db.transaction('s','readwrite');tx.objectStore('s').put(S,'d');tx.onerror=tx.onabort=()=>alert('Enregistrement impossible. Vérifie la place libre.')}
-const card=i=>`<div class="it" data-id="${i.id}"><div class="sh">${i.img?`<img class="cv" src="${esc(i.img)}" alt="">`:'<div class="cv"></div>'}</div><div>${i.fav?'<span class="y">★</span> ':''}${esc(i.title)}<div class="m">${S.group=='pg'?stTag(i):pgTag(i)}</div><div class="m">${stars(i.rate)}</div></div></div>`;
+const card=i=>`<div class="it" data-id="${i.id}"><div class="sh">${i.img?`<img class="cv" src="${esc(i.img)}" alt="">`:'<div class="cv"></div>'}</div><div>${i.fav?'<span class="y">★</span> ':''}${esc(i.title)}<div class="m">${S.group=='pg'?stTag(i):pgTag(i)}</div><div class="m">${stars(i.rate)}</div>${i.st!='Prévu'&&unit(i.sec)!='film'&&prog(i)!='À jour'?`<button class="mini p" data-plus="${i.id}">+1</button>`:''}</div></div>`;
 function cats(){const m=S.csort||'seen',n=s=>S.items.filter(i=>i.sec==s).length,az=(a,b)=>a.localeCompare(b,'fr');
  const f={seen:(a,b)=>(S.seen?.[b]||0)-(S.seen?.[a]||0),az,za:(a,b)=>az(b,a),nb:(a,b)=>n(b)-n(a)}[m];return f?[...S.secs].sort(f):S.secs}
 function render(){
@@ -70,7 +77,7 @@ function render(){
  $('last').textContent=home&&S.last?`Dernière modification : ${S.last.what}, le ${date(S.last.t)}`:'';
  $('nav').innerHTML=sec?`<button data-sec="">Retour</button><b>${esc(sec)}</b><button data-ren>Réglages</button><button data-rm>Supprimer</button>`:'<button data-new>Nouvelle catégorie</button>';
  $('sort').innerHTML=Object.entries(home?CSORT:SORT).map(([k,v])=>`<option value="${k}" ${k==(home?S.csort||'seen':by)?'selected':''}>${v}</option>`).join('');
- $('sort').dataset.home=home?1:'';$('group').hidden=$('view').hidden=$('fav').hidden=home;
+ $('sort').dataset.home=home?1:'';$('group').hidden=$('view').hidden=$('fav').hidden=home;$('stats').hidden=$('rand').hidden=!home;
  $('group').textContent=S.group=='pg'?'Groupé : ma progression':'Groupé : statut';
  $('view').textContent=S.grid?'Voir en liste':'Voir en grille';$('fav').className=fav?'on':'';
  const az=(a,b)=>a.title.localeCompare(b.title,'fr');
@@ -121,7 +128,11 @@ ${counted(w)?'':`<label>Ma progression</label><select data-k="pg">${opt(PG,prog(
 <div class="row"><button class="p" data-a="ok">Enregistrer</button>${o?'<button data-a="del">Supprimer</button>':''}</div>`;d.scrollTop=y};
  const exit=()=>{if(o)view(o.id);else{d.close();render()}};
  const done=()=>{if(!w.title.trim()||!w.st)return alert('Ajoute un titre et choisis un statut.');
-  w.alt=alts.map(t=>t.trim()).filter(Boolean).join('\n');w.mod=Date.now();
+  w.alt=alts.map(t=>t.trim()).filter(Boolean).join('\n');
+  const norm=t=>t.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').trim(),names=i=>[i.title,...(i.alt||'').split('\n')].map(norm).filter(Boolean),mine=names(w);
+  const twin=(!o||names(o).join()!=mine.join())&&S.items.find(i=>i.id!=w.id&&names(i).some(n=>mine.includes(n)));
+  if(twin&&!confirm('« '+twin.title+' » porte déjà ce titre ('+twin.sec+'). Enregistrer quand même ?'))return;
+  w.mod=Date.now();
   if(count()!=c0||(w.pg&&w.pg!=o?.pg))w.pd=w.mod;
   if(o)Object.assign(o,w);else S.items.push(w);save(w.title);render();view(w.id)};
  d.oninput=e=>{const t=e.target;if(t.dataset.k)w[t.dataset.k]=t.value;if(t.dataset.s)w.seasons[t.dataset.s][t.dataset.f]=t.value;if(t.dataset.alt)alts[t.dataset.alt]=t.value};
@@ -150,10 +161,17 @@ function sett(old){
  d.onclick=e=>{const a=e.target.dataset.a;if(a=='ok')done();if(a=='reset'&&snap()!=start&&confirm('Réinitialiser les modifications ?'))sett(old);if(a=='no')leave(snap()!=start,done,quit)};
  open_();
 }
+function stats(){const d=$('d');d.oninput=d.onchange=null;
+ const sum=u=>S.items.filter(i=>unit(i.sec)==u&&i.st!='Prévu').reduce((t,i)=>t+i.seasons.reduce((a,s)=>a+(+s.v||0),0),0),r=S.items.filter(i=>i.rate);
+ d.innerHTML=`<div class="top">${back}</div><h2>Statistiques</h2>`+[['Œuvres',S.items.length],['À jour',S.items.filter(i=>i.st!='Prévu'&&prog(i)=='À jour').length],['Chapitres lus',sum('chapitres')],['Tomes lus',sum('tomes')],['Épisodes vus',sum('épisodes')],['Note moyenne',r.length?(r.reduce((a,i)=>a+i.rate,0)/r.length).toFixed(1)+' / 5':'aucune']].map(a=>`<div class="s">${a[0]} : <b>${a[1]}</b></div>`).join('');
+ d.onclick=e=>{if(e.target.dataset.a=='no'){d.close();render()}};open_()}
 function anim(){const l=$('list');l.classList.remove('in');void l.offsetWidth;l.classList.add('in')}
 document.body.addEventListener('click',e=>{if(!ok||moved||e.target.closest('dialog'))return;
  const b=e.target.closest('button,[data-id]');if(!b)return;const x=b.dataset;
+ if(x.plus){const o=S.items.find(i=>i.id==x.plus);o.seasons=seasons(o);const s=o.seasons.find(s=>!+s.n||+s.v<+s.n);if(s){s.v=(+s.v||0)+1;o.pd=o.mod=Date.now();save(o.title);render()}return}
  if(x.id)return view(x.id);
+ if(b.id=='stats')return stats();
+ if(b.id=='rand'){const a=S.items.filter(i=>i.st!='Prévu'&&prog(i)=='À voir');return a.length?view(a[Math.floor(Math.random()*a.length)].id):alert('Aucune œuvre « À voir » pour le moment.')}
  if(b.id=='add')return edit();
  if('new'in x)return sett();if('ren'in x)return sett(sec);
  if('sec'in x){sec=x.sec;fav=false;if(sec){(S.seen||={})[sec]=Date.now();save()}scrollTo(0,0)}
@@ -166,13 +184,13 @@ document.body.addEventListener('click',e=>{if(!ok||moved||e.target.closest('dial
 $('q').oninput=render;
 $('sort').onchange=e=>{const t=e.target;if(t.dataset.home){S.csort=t.value;if(t.value=='perso')alert('Reste appuyé sur une catégorie, puis fais-la glisser.')}else S.sort=t.value;save();render()};
 let hold,drag,moved=false;const L=$('list');
-L.addEventListener('touchstart',e=>{moved=false;const f=e.target.closest('.fo');if(f&&S.csort=='perso')hold=setTimeout(()=>{drag=f;moved=true;f.classList.add('drag')},400)},{passive:true});
+L.addEventListener('touchstart',e=>{moved=false;const f=e.target.closest('.fo');if(f)hold=setTimeout(()=>{drag=f;moved=true;f.classList.add('drag')},400)},{passive:true});
 L.addEventListener('touchmove',e=>{if(!drag)return clearTimeout(hold);e.preventDefault();const p=e.touches[0],f=document.elementFromPoint(p.clientX,p.clientY)?.closest('.fo');
  if(f&&f!=drag){const a=[...L.children];L.insertBefore(drag,a.indexOf(f)>a.indexOf(drag)?f.nextSibling:f)}},{passive:false});
-const drop=()=>{clearTimeout(hold);if(!drag)return;drag.classList.remove('drag');drag=null;S.secs=[...L.querySelectorAll('.fo')].map(f=>f.dataset.sec);save();setTimeout(()=>moved=false,300)};
+const drop=()=>{clearTimeout(hold);if(!drag)return;drag.classList.remove('drag');drag=null;const a=[...L.querySelectorAll('.fo')].map(f=>f.dataset.sec);if(a.join('\n')!=cats().join('\n')){S.secs=a;S.csort='perso';save();render()}setTimeout(()=>moved=false,300)};
 L.addEventListener('touchend',drop);L.addEventListener('touchcancel',drop);L.addEventListener('contextmenu',e=>e.preventDefault());
 $('file').onchange=async e=>{try{const n=JSON.parse(await e.target.files[0].text());if(!Array.isArray(n.items)||!Array.isArray(n.secs))throw 0;if(confirm('Remplacer ta bibliothèque par cette sauvegarde ?')){n.items.forEach(i=>{i.id=Number(i.id);i.rate=Math.min(5,Math.max(0,Math.round(i.rate)||0))});S=n;sec='';save();render()}}catch{alert('Ce fichier n’est pas une sauvegarde Métalist.')}e.target.value=''};
-const theme=()=>{const n=new Date().getHours();document.documentElement.style.setProperty('--bg',n<6||n>=22?'#000':n<12?'#3a1f5c':n<18?'#282046':'#3d1440')};
+const theme=()=>{const n=new Date().getHours(),day=n>=6&&n<18,e=document.documentElement;e.classList.toggle('day',day);e.style.setProperty('--bg',day?'#f6f1ff':'#2a1247')};
 theme();setInterval(theme,60000);document.addEventListener('visibilitychange',theme);
 const r=indexedDB.open('purple-shelf',1);r.onupgradeneeded=()=>r.result.createObjectStore('s');
 r.onsuccess=()=>{db=r.result;const g=db.transaction('s').objectStore('s').get('d');g.onsuccess=()=>{if(g.result)S=g.result;S.items.forEach(i=>{if(i.avis){i.note=[i.note,i.avis].filter(Boolean).join('\n');delete i.avis}});ok=true;render()}};
