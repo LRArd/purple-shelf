@@ -36,7 +36,7 @@ body{padding-top:calc(env(safe-area-inset-top) + 34px)}.top{padding-top:calc(env
 .grid .sh{border:0;padding:0 5px}.y{color:#ffd23f}#fav{color:#ffd23f;border-color:#ffd23f}#fav.on{background:#ffd23f;color:#000}
 .star{font-size:30px;padding:2px 8px;background:none;border:0}.head{display:flex;justify-content:space-between;align-items:center;gap:8px}
 .ask{position:fixed;inset:0;z-index:5;background:#000d;display:flex;flex-direction:column;justify-content:center;gap:12px;padding:24px;text-align:center}
-#group:not([hidden]),#view:not([hidden]),#fav:not([hidden]){animation:up .3s ease-out}
+#group:not([hidden]),#view:not([hidden]),#filt:not([hidden]),#fav:not([hidden]){animation:up .3s ease-out}
 .fo{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}.fo.drag{transform:scale(1.04);border-color:var(--v);box-shadow:0 8px 24px #000}
 html{--s0:#b07cff;--s1:#3ddc84;--s2:#ff4d5e;--y:#ffd23f}
 .y,#fav{color:var(--y)}#fav{border-color:var(--y)}.on,.p{color:#fff}.mini{padding:4px 12px;margin-top:4px;font-size:14px}
@@ -48,14 +48,14 @@ html.day .on,html.day .p{background:var(--v);border-color:var(--v)}html.day #fav
 </style></head><body>
 <h1>Métalist</h1><div class="m" id="count"></div><div class="m" id="last"></div>
 <div class="row" id="nav"></div><input id="q" type="search" placeholder="Chercher un titre">
-<div class="row"><select id="sort" style="width:auto"></select><button id="stats">Statistiques</button><button id="rand">Je reprends quoi ?</button><button id="group"></button><button id="view"></button><button id="fav">Favoris</button><button id="exp">Sauvegarder</button><button id="imp">Restaurer</button></div>
-<div id="list"></div><button id="add" class="p" aria-label="Ajouter une œuvre">+</button>
+<div class="row"><select id="sort" style="width:auto"></select><button id="stats">Statistiques</button><button id="rand">Je reprends quoi ?</button><button id="group"></button><button id="view"></button><button id="exp">Sauvegarder</button><button id="imp">Restaurer</button></div>
+<div class="row"><button id="fav">Favoris</button><select id="filt" style="width:auto"></select></div><div id="list"></div><button id="add" class="p" aria-label="Ajouter une œuvre">+</button>
 <input id="file" type="file" accept=".json" hidden><dialog id="d"></dialog>
 <script>
 const $=id=>document.getElementById(id),ST=['En cours','Terminé','Prévu'],PG=['En cours','À jour','À voir'],COL=['var(--s0)','var(--s1)','var(--s2)'];
 const SORT={add:'Ajout récent',mod:'Modifié récemment',az:'A → Z',za:'Z → A',hi:'Mieux notés',lo:'Moins bien notés'};
 const CSORT={seen:'Récemment ouvertes',perso:'Personnalisé',az:'A → Z',za:'Z → A',nb:'Plus d’œuvres'};
-let S={secs:[],items:[],grid:true},sec='',fav=false,db,ok=false;
+let S={secs:[],items:[],grid:true},sec='',fav=false,filt='',db,ok=false;
 const esc=s=>String(s??'').replace(/[&<>"]/g,c=>'&#'+c.charCodeAt(0)+';');
 const conf=s=>S.cfg?.[s]||{type:/film/i.test(s)?'film':/anim/i.test(s)?'épisodes':'chapitres',color:'#8b3dff'},unit=s=>conf(s).type;
 const date=t=>new Date(t).toLocaleDateString('fr-FR');
@@ -78,13 +78,15 @@ function render(){
  $('nav').innerHTML=sec?`<button data-sec="">Retour</button><b>${esc(sec)}</b><button data-ren>Réglages</button><button data-rm>Supprimer</button>`:'<button data-new>Nouvelle catégorie</button>';
  $('sort').innerHTML=Object.entries(home?CSORT:SORT).map(([k,v])=>`<option value="${k}" ${k==(home?S.csort||'seen':by)?'selected':''}>${v}</option>`).join('');
  $('sort').dataset.home=home?1:'';$('group').hidden=$('view').hidden=$('fav').hidden=home;$('stats').hidden=$('rand').hidden=!home;
+ const groups=S.group=='pg'?PG:ST;if(!groups.includes(filt))filt='';$('filt').hidden=home;
+ $('filt').innerHTML=['',...groups].map(g=>`<option value="${g}" ${g==filt?'selected':''}>${g||'Tout voir'}</option>`).join('');
  $('group').textContent=S.group=='pg'?'Groupé : ma progression':'Groupé : statut';
  $('view').textContent=S.grid?'Voir en liste':'Voir en grille';$('fav').className=fav?'on':'';
  const az=(a,b)=>a.title.localeCompare(b.title,'fr');
- const cmp={add:(a,b)=>b.id-a.id,mod:(a,b)=>(b.mod||b.id)-(a.mod||a.id),az,za:(a,b)=>az(b,a),hi:(a,b)=>(b.rate||0)-(a.rate||0),lo:(a,b)=>(a.rate||9)-(b.rate||9)}[by];
+ const cmp={add:(a,b)=>b.id-a.id,mod:(a,b)=>(b.mod||b.id)-(a.mod||a.id),az,za:(a,b)=>az(b,a),hi:(a,b)=>!!b.fav-!!a.fav||(b.rate||0)-(a.rate||0)||az(a,b),lo:(a,b)=>(a.rate||9)-(b.rate||9)||az(a,b)}[by];
  const l=all.filter(i=>(!fav||i.fav)&&(i.title+'\n'+(i.alt||'')).toLowerCase().includes(q)).sort(cmp);
  $('list').innerHTML=home?cats().map(s=>{const a=S.items.filter(i=>i.sec==s);return `<button class="fo" style="border-left-color:${esc(conf(s).color)}" data-sec="${esc(s)}">${esc(s)}<div class="m">${a.length} œuvre(s)</div></button>`}).join('')
- :(S.group=='pg'?PG:ST).map((t,n)=>{const a=l.filter(i=>(S.group=='pg'?prog(i):i.st)==t);return `<h3>${tag(n,t+' ('+a.length+')')}</h3><div class="${S.grid?'grid':'list'}">${a.map(card).join('')}</div>`}).join('');
+ :groups.map((t,n)=>{if(filt&&t!=filt)return'';const a=l.filter(i=>(S.group=='pg'?prog(i):i.st)==t);return `<h3>${tag(n,t+' ('+a.length+')')}</h3><div class="${S.grid?'grid':'list'}">${a.map(card).join('')}</div>`}).join('');
  $('add').hidden=!S.secs.length;
  if(!S.secs.length){$('nav').innerHTML='';$('list').innerHTML='<div style="text-align:center;padding:18vh 0"><p>Crée une catégorie pour commencer à ajouter une œuvre.</p><button class="p" data-new>Créer une catégorie</button></div>'}
 }
@@ -99,10 +101,11 @@ function view(id){
 <div class="head"><h2>${esc(o.title)}</h2><button class="star ${o.fav?'y':''}" data-a="fav" aria-label="Favori">${o.fav?'★':'☆'}</button></div>
 <div class="m" style="white-space:pre-line">${esc(o.alt)}</div><p>${esc(o.sec)}<br>Statut : ${stTag(o)}${o.st=='Prévu'?'':'<br>Ma progression : '+pgTag(o)}</p>
 ${o.st=='Prévu'||u=='film'?'':seasons(o).map((s,n)=>`<div class="s">${u=='épisodes'?'Saison '+(n+1):''}<div class="row"><button data-n="${n}" data-p="-1">−1</button><b>${+s.v||0} / ${+s.n||'?'} ${u}</b><button class="p" data-n="${n}" data-p="1">+1</button></div></div>`).join('')}
-${o.rate?`<p>${stars(o.rate)}</p>`:''}
+<div class="m">Ma note</div><div>${[1,2,3,4,5].map(n=>`<button class="star ${n<=o.rate?'y':''}" data-r="${n}" aria-label="${n} sur 5">${n<=o.rate?'★':'☆'}</button>`).join('')}</div>
 ${o.where?`<p>Où : ${/^https?:\/\//i.test(o.where)?`<a style="color:#b98aff" href="${esc(o.where)}" target="_blank" rel="noopener">ouvrir le lien</a>`:esc(o.where)}</p>`:''}<p style="white-space:pre-wrap">${esc(o.note)}</p>`};
  d.onclick=e=>{const x=e.target.dataset;
   if(x.p){o.seasons=seasons(o);const s=o.seasons[x.n];s.v=Math.max(0,(+s.v||0)+ +x.p);if(+s.n)s.v=Math.min(s.v,+s.n);o.pd=o.mod=Date.now();save(o.title);draw()}
+  if(x.r){o.rate=o.rate==x.r?0:+x.r;o.mod=Date.now();save(o.title);draw()}
   if(x.a=='fav'){o.fav=!o.fav;save(o.title);draw()}
   if(x.a=='mod')edit(o.id);if(x.a=='no'){d.close();render()}};
  draw();open_();
@@ -174,7 +177,7 @@ document.body.addEventListener('click',e=>{if(!ok||moved||e.target.closest('dial
  if(b.id=='rand'){const a=S.items.filter(i=>i.st!='Prévu'&&prog(i)=='À voir');return a.length?view(a[Math.floor(Math.random()*a.length)].id):alert('Aucune œuvre « À voir » pour le moment.')}
  if(b.id=='add')return edit();
  if('new'in x)return sett();if('ren'in x)return sett(sec);
- if('sec'in x){sec=x.sec;fav=false;if(sec){(S.seen||={})[sec]=Date.now();save()}scrollTo(0,0)}
+ if('sec'in x){sec=x.sec;fav=false;filt='';if(sec){(S.seen||={})[sec]=Date.now();save()}scrollTo(0,0)}
  if('rm'in x){if(S.items.some(i=>i.sec==sec))alert('Déplace ou supprime d’abord les œuvres de cette catégorie.');else if(confirm('Supprimer cette catégorie ?')){S.secs=S.secs.filter(s=>s!=sec);const n=sec;sec='';save('catégorie '+n+' (supprimée)')}}
  if(b.id=='view'){S.grid=!S.grid;save()}if(b.id=='group'){S.group=S.group=='pg'?'st':'pg';save()}if(b.id=='fav')fav=!fav;
  if(b.id=='imp')$('file').click();
@@ -182,6 +185,7 @@ document.body.addEventListener('click',e=>{if(!ok||moved||e.target.closest('dial
   if(navigator.canShare?.({files:[f]}))navigator.share({files:[f]}).catch(()=>{});else{const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=f.name;a.click()}}
  render();anim()});
 $('q').oninput=render;
+$('filt').onchange=e=>{filt=e.target.value;render();anim()};
 $('sort').onchange=e=>{const t=e.target;if(t.dataset.home){S.csort=t.value;if(t.value=='perso')alert('Reste appuyé sur une catégorie, puis fais-la glisser.')}else S.sort=t.value;save();render()};
 let hold,drag,moved=false;const L=$('list');
 L.addEventListener('touchstart',e=>{moved=false;const f=e.target.closest('.fo');if(f)hold=setTimeout(()=>{drag=f;moved=true;f.classList.add('drag')},400)},{passive:true});
