@@ -50,12 +50,22 @@ html.day .on,html.day .p{background:var(--v);border-color:var(--v)}html.day #fav
 body::before{content:"";position:fixed;top:0;left:0;right:0;height:env(safe-area-inset-top);background:#2a1247;z-index:2;pointer-events:none}
 html.day body::before{background:#a98be8}html.day .top{background:linear-gradient(#a98be8 env(safe-area-inset-top),#f6f1ff)}
 body{position:relative}body::after{content:"";position:absolute;left:0;right:0;bottom:100%;height:100vh;background:#2a1247}html.day body::after{background:#a98be8}
-</style></head><body>
+html{--c:#121214}html.day{--c:#f4f4f6}
+html,html.day,html body,html.day body,html dialog,html.day dialog,html .top,html.day .top,html body::before,html.day body::before,html body::after,html.day body::after{background:var(--bg,#000)}
+.tabs{display:flex;width:max-content;margin:0 auto 8px;padding:4px;gap:4px;border-radius:30px;background:var(--c)}
+.tabs button{border:0;border-radius:26px;background:none;padding:8px 22px;line-height:0}.tabs button.on{background:var(--v)}
+.logo{font:700 68px "Snell Roundhand","Segoe Script",cursive;text-align:center;margin:28px 0;color:transparent;-webkit-text-stroke:1.5px var(--v)}
+.car{display:flex;gap:14px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:8px}.car .it{flex:0 0 68%;scroll-snap-align:center;text-align:center;font-size:18px}.car .cv{border-radius:14px}
+.car .it:first-child{margin-left:16%}.car .it:last-child{margin-right:16%}
+</style></head><body><div class="tabs">
+<button data-tab="home" aria-label="Accueil"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M3 11l9-8 9 8v10h-6v-6H9v6H3z"/></svg></button>
+<button data-tab="lib" aria-label="Métalist"><svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><path d="M5 6h3v13H5zM10 3h3v16h-3zM15 8h3v11h-3zM3 20h18v2H3z"/></svg></button></div>
+<div id="home"></div><div id="lib" hidden>
 <h1>Métalist</h1><div class="m" id="count"></div><div class="m" id="last"></div>
 <div class="row" id="nav"></div><input id="q" type="search" placeholder="Chercher un titre">
 <div class="row"><select id="sort" style="width:auto"></select><button id="stats">Statistiques</button><button id="rand">Je reprends quoi ?</button><button id="group"></button><button id="view"></button><button id="exp">Sauvegarder</button><button id="imp">Restaurer</button></div>
 <div class="row"><button id="fav">Favoris</button><select id="filt" style="width:auto"></select></div><div id="list"></div><button id="add" class="p" aria-label="Ajouter une œuvre">+</button>
-<input id="file" type="file" accept=".json" hidden><dialog id="d"></dialog>
+</div><input id="file" type="file" accept=".json" hidden><dialog id="d"></dialog>
 <script>
 const $=id=>document.getElementById(id),ST=['En cours','Terminé','Prévu'],PG=['En cours','À jour','À voir'],COL=['var(--s0)','var(--s1)','var(--s2)'];
 const SORT={add:'Ajout récent',mod:'Modifié récemment',az:'A → Z',za:'Z → A',hi:'Mieux notés',lo:'Moins bien notés'};
@@ -83,7 +93,17 @@ function blocks(a,by){const wrap=x=>`<div class="${S.grid?'grid':'list'}">${x.ma
  const m=new Map();a.forEach(i=>{const k=key(i);m.has(k)?m.get(k).push(i):m.set(k,[i])});
  return [...m].map(([k,x])=>`<h4>${esc(k)}</h4>${wrap(x)}`).join('')}
 const note=i=>i.rate?i.rate+(i.rate>1?' étoiles':' étoile'):'Sans note';
+let tab='home',picks;
+function renderHome(){
+ $('home').hidden=tab!='home';$('lib').hidden=tab=='home';
+ document.querySelectorAll('[data-tab]').forEach(b=>b.className=b.dataset.tab==tab?'on':'');
+ const mix=p=>S.items.filter(i=>i.st!='Prévu'&&prog(i)==p).sort(()=>Math.random()-.5);
+ if(!picks&&S.items.length)picks=[...mix('En cours').slice(0,7),...mix('À voir').slice(0,1)].map(i=>i.id);
+ const a=(picks||[]).map(id=>S.items.find(i=>i.id==id)).filter(Boolean);
+ $('home').innerHTML=`<div class="logo">Métaliste</div><h3>Suggestions</h3>`+(a.length?`<div class="car">${a.map(i=>`<div class="it" data-id="${i.id}">${i.img?`<img class="cv" src="${esc(i.img)}" alt="">`:'<div class="cv"></div>'}<p>${esc(i.title)}<br><span class="m">${pgTag(i)}</span></p></div>`).join('')}</div>`:'<p class="m">Aucune suggestion pour l’instant : il faut une œuvre « En cours » ou « À voir ».</p>');
+}
 function render(){
+ renderHome();
  const q=$('q').value.toLowerCase(),home=!sec&&!q&&!fav,all=S.items.filter(i=>!sec||i.sec==sec),by=S.sort||'add';
  $('count').textContent=all.length+' œuvre(s)';
  document.querySelector('h1').hidden=!!sec;$('count').className=sec?'total':'m';
@@ -185,6 +205,7 @@ function anim(){const l=$('list');l.classList.remove('in');void l.offsetWidth;l.
 document.body.addEventListener('click',e=>{if(!ok||moved||e.target.closest('dialog'))return;
  const b=e.target.closest('button,[data-id]');if(!b)return;const x=b.dataset;
  if(x.plus){const o=S.items.find(i=>i.id==x.plus);o.seasons=seasons(o);const s=o.seasons.find(s=>!+s.n||+s.v<+s.n);if(s){s.v=(+s.v||0)+1;o.pd=o.mod=Date.now();save(o.title);render()}return}
+ if(x.tab){tab=x.tab;render();scrollTo(0,0);return}
  if(x.id)return view(x.id);
  if(b.id=='stats')return stats();
  if(b.id=='rand'){const a=S.items.filter(i=>i.st!='Prévu'&&prog(i)=='À voir');return a.length?view(a[Math.floor(Math.random()*a.length)].id):alert('Aucune œuvre « À voir » pour le moment.')}
@@ -207,7 +228,7 @@ L.addEventListener('touchmove',e=>{if(!drag)return clearTimeout(hold);e.preventD
 const drop=()=>{clearTimeout(hold);if(!drag)return;drag.classList.remove('drag');drag=null;const a=[...L.querySelectorAll('.fo')].map(f=>f.dataset.sec);if(a.join('\n')!=cats().join('\n')){S.secs=a;S.csort='perso';save();render()}setTimeout(()=>moved=false,300)};
 L.addEventListener('touchend',drop);L.addEventListener('touchcancel',drop);L.addEventListener('contextmenu',e=>e.preventDefault());
 $('file').onchange=async e=>{try{const n=JSON.parse(await e.target.files[0].text());if(!Array.isArray(n.items)||!Array.isArray(n.secs))throw 0;if(confirm('Remplacer ta bibliothèque par cette sauvegarde ?')){n.items.forEach(i=>{i.id=Number(i.id);i.rate=Math.min(5,Math.max(0,Math.round(i.rate)||0))});S=n;sec='';save();render()}}catch{alert('Ce fichier n’est pas une sauvegarde Métalist.')}e.target.value=''};
-const theme=()=>{const n=new Date().getHours(),day=n>=6&&n<18,e=document.documentElement;e.classList.toggle('day',day);e.style.setProperty('--bg',day?'#f6f1ff':'#2a1247')};
+const theme=()=>{const n=new Date().getHours(),day=n>=6&&n<18,e=document.documentElement;e.classList.toggle('day',day);e.style.setProperty('--bg',day?'#fff':'#000')};
 theme();setInterval(theme,60000);document.addEventListener('visibilitychange',theme);
 const r=indexedDB.open('purple-shelf',1);r.onupgradeneeded=()=>r.result.createObjectStore('s');
 r.onsuccess=()=>{db=r.result;const g=db.transaction('s').objectStore('s').get('d');g.onsuccess=()=>{if(g.result)S=g.result;S.items.forEach(i=>{if(i.avis){i.note=[i.note,i.avis].filter(Boolean).join('\n');delete i.avis}});ok=true;render()}};
