@@ -57,6 +57,8 @@ html,html.day,html body,html.day body,html dialog,html.day dialog,html .top,html
 .logo{font:700 68px "Snell Roundhand","Segoe Script",cursive;text-align:center;margin:28px 0;color:transparent;-webkit-text-stroke:1.5px var(--v)}
 .car{display:flex;gap:14px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:8px}.car .it{flex:0 0 68%;scroll-snap-align:center;text-align:center;font-size:18px}.car .cv{border-radius:14px}
 .car .it:first-child{margin-left:16%}.car .it:last-child{margin-right:16%}
+.tabs{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(10px + env(safe-area-inset-bottom));margin:0;z-index:3;border:1px solid #8b3dff55}
+.logo{font:700 50px "Bradley Hand","Segoe Print",cursive;margin:8px 0 28px;-webkit-text-stroke:1.3px var(--v)}
 </style></head><body><div class="tabs">
 <button data-tab="home" aria-label="Accueil"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M3 11l9-8 9 8v10h-6v-6H9v6H3z"/></svg></button>
 <button data-tab="lib" aria-label="Métalist"><svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><path d="M5 6h3v13H5zM10 3h3v16h-3zM15 8h3v11h-3zM3 20h18v2H3z"/></svg></button></div>
@@ -93,14 +95,14 @@ function blocks(a,by){const wrap=x=>`<div class="${S.grid?'grid':'list'}">${x.ma
  const m=new Map();a.forEach(i=>{const k=key(i);m.has(k)?m.get(k).push(i):m.set(k,[i])});
  return [...m].map(([k,x])=>`<h4>${esc(k)}</h4>${wrap(x)}`).join('')}
 const note=i=>i.rate?i.rate+(i.rate>1?' étoiles':' étoile'):'Sans note';
-let tab='home',picks;
+let tab='home',picks={};
 function renderHome(){
  $('home').hidden=tab!='home';$('lib').hidden=tab=='home';
  document.querySelectorAll('[data-tab]').forEach(b=>b.className=b.dataset.tab==tab?'on':'');
- const mix=p=>S.items.filter(i=>i.st!='Prévu'&&prog(i)==p).sort(()=>Math.random()-.5);
- if(!picks&&S.items.length)picks=[...mix('En cours').slice(0,7),...mix('À voir').slice(0,1)].map(i=>i.id);
- const a=(picks||[]).map(id=>S.items.find(i=>i.id==id)).filter(Boolean);
- $('home').innerHTML=`<div class="logo">Métaliste</div><h3>Suggestions</h3>`+(a.length?`<div class="car">${a.map(i=>`<div class="it" data-id="${i.id}">${i.img?`<img class="cv" src="${esc(i.img)}" alt="">`:'<div class="cv"></div>'}<p>${esc(i.title)}<br><span class="m">${pgTag(i)}</span></p></div>`).join('')}</div>`:'<p class="m">Aucune suggestion pour l’instant : il faut une œuvre « En cours » ou « À voir ».</p>');
+ const key=i=>picks[i.id]??=Math.random(),mix=f=>S.items.filter(i=>i.st!='Prévu'&&f(i)).sort((x,y)=>key(x)-key(y));
+ const cur=i=>prog(i)=='En cours'||(i.st=='En cours'&&prog(i)!='À voir');
+ const a=[...mix(cur).slice(0,7),...mix(i=>prog(i)=='À voir').slice(0,1)];
+ $('home').innerHTML=`<h2 class="logo">Suggestions</h2>`+(a.length?`<div class="car">${a.map(i=>`<div class="it" data-id="${i.id}">${i.img?`<img class="cv" src="${esc(i.img)}" alt="">`:'<div class="cv"></div>'}<p>${esc(i.title)}<br><span class="m">${pgTag(i)}</span></p></div>`).join('')}</div>`:'<p class="m">Aucune suggestion pour l’instant : il faut une œuvre « En cours » ou « À voir ».</p>');
 }
 function render(){
  renderHome();
