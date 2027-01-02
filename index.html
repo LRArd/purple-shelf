@@ -59,13 +59,19 @@ html,html.day,html body,html.day body,html dialog,html.day dialog,html .top,html
 .car .it:first-child{margin-left:16%}.car .it:last-child{margin-right:16%}
 .tabs{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(10px + env(safe-area-inset-bottom));margin:0;z-index:3;border:1px solid #8b3dff55}
 .logo{font:700 50px "Bradley Hand","Segoe Print",cursive;margin:8px 0 28px;-webkit-text-stroke:1.3px var(--v)}
-</style></head><body><div class="tabs">
+#gear{position:absolute;top:calc(env(safe-area-inset-top) + 8px);right:14px;line-height:0;border-radius:50%;padding:10px;z-index:1}
+#home{padding-top:9vh}#home:not([hidden]),#lib:not([hidden]){animation:up .35s ease-out}
+.car{gap:0;scrollbar-width:none}.car::-webkit-scrollbar{display:none}.car .it{flex:0 0 100%;scroll-snap-stop:always}.car .it:first-child,.car .it:last-child{margin:0}.car .cv{width:68%;margin:auto;box-shadow:0 10px 30px #8b3dff40}
+.nav{display:flex;align-items:center;justify-content:space-between}.nav button{font-size:28px;line-height:1;border-radius:50%;width:48px;height:48px;padding:0}
+.dots{display:flex;gap:8px}.dots i{width:8px;height:8px;border-radius:4px;background:#8b3dff55;transition:width .3s,background .3s}.dots i.on{width:22px;background:var(--v)}
+.fo{animation:up .3s ease-out backwards}.grid .it,.list .it{animation:up .3s ease-out backwards}
+</style></head><body><button id="gear" aria-label="Paramètres"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3.5"/><circle cx="12" cy="12" r="7"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M5 19l2-2M17 7l2-2"/></svg></button><div class="tabs">
 <button data-tab="home" aria-label="Accueil"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M3 11l9-8 9 8v10h-6v-6H9v6H3z"/></svg></button>
 <button data-tab="lib" aria-label="Métalist"><svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><path d="M5 6h3v13H5zM10 3h3v16h-3zM15 8h3v11h-3zM3 20h18v2H3z"/></svg></button></div>
 <div id="home"></div><div id="lib" hidden>
 <h1>Métalist</h1><div class="m" id="count"></div><div class="m" id="last"></div>
 <div class="row" id="nav"></div><input id="q" type="search" placeholder="Chercher un titre">
-<div class="row"><select id="sort" style="width:auto"></select><button id="stats">Statistiques</button><button id="rand">Je reprends quoi ?</button><button id="group"></button><button id="view"></button><button id="exp">Sauvegarder</button><button id="imp">Restaurer</button></div>
+<div class="row"><select id="sort" style="width:auto"></select><button id="stats">Statistiques</button><button id="rand">Je reprends quoi ?</button><button id="group"></button><button id="view"></button></div>
 <div class="row"><button id="fav">Favoris</button><select id="filt" style="width:auto"></select></div><div id="list"></div><button id="add" class="p" aria-label="Ajouter une œuvre">+</button>
 </div><input id="file" type="file" accept=".json" hidden><dialog id="d"></dialog>
 <script>
@@ -102,8 +108,24 @@ function renderHome(){
  const key=i=>picks[i.id]??=Math.random(),mix=f=>S.items.filter(i=>i.st!='Prévu'&&f(i)).sort((x,y)=>key(x)-key(y));
  const cur=i=>prog(i)=='En cours'||(i.st=='En cours'&&prog(i)!='À voir');
  const a=[...mix(cur).slice(0,7),...mix(i=>prog(i)=='À voir').slice(0,1)];
- $('home').innerHTML=`<h2 class="logo">Suggestions</h2>`+(a.length?`<div class="car">${a.map(i=>`<div class="it" data-id="${i.id}">${i.img?`<img class="cv" src="${esc(i.img)}" alt="">`:'<div class="cv"></div>'}<p>${esc(i.title)}<br><span class="m">${pgTag(i)}</span></p></div>`).join('')}</div>`:'<p class="m">Aucune suggestion pour l’instant : il faut une œuvre « En cours » ou « À voir ».</p>');
+ $('home').innerHTML=`<h2 class="logo">Suggestions</h2>`+(a.length?`<div class="car">${a.map(i=>`<div class="it" data-id="${i.id}">${i.img?`<img class="cv" src="${esc(i.img)}" alt="">`:'<div class="cv"></div>'}<p>${esc(i.title)}<br><span class="m">${pgTag(i)}</span></p></div>`).join('')}</div>
+<div class="nav"><button data-go="-1" aria-label="Précédent">‹</button><div class="dots">${a.map(()=>'<i></i>').join('')}</div><button data-go="1" aria-label="Suivant">›</button></div>`:'<p class="m" style="text-align:center">Aucune suggestion pour l’instant : il faut une œuvre « En cours » ou « À voir ».</p>');
+ const car=$('home').querySelector('.car');if(!car)return;
+ const dots=()=>{idx=Math.round(car.scrollLeft/(car.clientWidth||1));$('home').querySelectorAll('.dots i').forEach((p,n)=>p.className=n==idx?'on':'')};
+ car.scrollLeft=Math.min(idx,a.length-1)*car.clientWidth;dots();car.onscroll=dots;
+ car.ontouchstart=car.ontouchmove=car.ontouchend=()=>last=Date.now();
 }
+let idx=0,last=Date.now();
+function go(n){const car=$('home').querySelector('.car');if(!car)return;const len=car.children.length;car.scrollTo({left:(idx+n+len)%len*car.clientWidth,behavior:'smooth'})}
+setInterval(()=>{if(tab!='home'||$('d').open||document.hidden)last=Date.now();else if(Date.now()-last>=3000){last=Date.now();go(1)}},500);
+function settings(){const d=$('d');d.oninput=d.onchange=null;
+ d.innerHTML=`<div class="top">${back}</div><h2>Paramètres</h2><button class="fo" data-a="exp">Sauvegarder</button><button class="fo" data-a="imp">Restaurer</button>`;
+ d.onclick=e=>{const a=e.target.dataset.a;
+  if(a=='no')d.close();
+  if(a=='imp'){d.close();$('file').click()}
+  if(a=='exp'){const f=new File([JSON.stringify(S)],'metalist-sauvegarde.json',{type:'application/json'});
+   if(navigator.canShare?.({files:[f]}))navigator.share({files:[f]}).catch(()=>{});else{const l=document.createElement('a');l.href=URL.createObjectURL(f);l.download=f.name;l.click()}}};
+ open_()}
 function render(){
  renderHome();
  const q=$('q').value.toLowerCase(),home=!sec&&!q&&!fav,all=S.items.filter(i=>!sec||i.sec==sec),by=S.sort||'add';
@@ -208,6 +230,7 @@ document.body.addEventListener('click',e=>{if(!ok||moved||e.target.closest('dial
  const b=e.target.closest('button,[data-id]');if(!b)return;const x=b.dataset;
  if(x.plus){const o=S.items.find(i=>i.id==x.plus);o.seasons=seasons(o);const s=o.seasons.find(s=>!+s.n||+s.v<+s.n);if(s){s.v=(+s.v||0)+1;o.pd=o.mod=Date.now();save(o.title);render()}return}
  if(x.tab){tab=x.tab;render();scrollTo(0,0);return}
+ if(x.go){last=Date.now();return go(+x.go)}
  if(x.id)return view(x.id);
  if(b.id=='stats')return stats();
  if(b.id=='rand'){const a=S.items.filter(i=>i.st!='Prévu'&&prog(i)=='À voir');return a.length?view(a[Math.floor(Math.random()*a.length)].id):alert('Aucune œuvre « À voir » pour le moment.')}
@@ -216,9 +239,7 @@ document.body.addEventListener('click',e=>{if(!ok||moved||e.target.closest('dial
  if('sec'in x){sec=x.sec;fav=false;filt='';if(sec){(S.seen||={})[sec]=Date.now();save()}scrollTo(0,0)}
  if('rm'in x){if(S.items.some(i=>i.sec==sec))alert('Déplace ou supprime d’abord les œuvres de cette catégorie.');else if(confirm('Supprimer cette catégorie ?')){S.secs=S.secs.filter(s=>s!=sec);const n=sec;sec='';save('catégorie '+n+' (supprimée)')}}
  if(b.id=='view'){S.grid=!S.grid;save()}if(b.id=='group'){S.group=S.group=='pg'?'st':'pg';save()}if(b.id=='fav')fav=!fav;
- if(b.id=='imp')$('file').click();
- if(b.id=='exp'){const f=new File([JSON.stringify(S)],'metalist-sauvegarde.json',{type:'application/json'});
-  if(navigator.canShare?.({files:[f]}))navigator.share({files:[f]}).catch(()=>{});else{const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=f.name;a.click()}}
+ if(b.id=='gear')return settings();
  render();anim()});
 $('q').oninput=render;
 $('filt').onchange=e=>{filt=e.target.value;render();anim()};
