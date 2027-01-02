@@ -45,7 +45,7 @@ html.day body{background:linear-gradient(#a98be8,#f6f1ff 420px) #f6f1ff}
 html.day dialog,html.day .top{background:#f6f1ff}html.day .ask{background:#f6f1fff2}
 html.day button,html.day input,html.day select,html.day textarea{border-color:#cdbdf0}
 html.day .on,html.day .p{background:var(--v);border-color:var(--v)}html.day #fav.on{background:#ffd23f;color:#000}
-.big{border:0}.back:focus{outline:none}h4{margin:16px 0 8px;padding-bottom:4px;border-bottom:1px solid #8b3dff66}
+.big{border:0}.back:focus{outline:none}h4{margin:16px 0 8px;padding-bottom:4px;border-bottom:1px solid var(--v)}
 .total{font-size:30px;font-weight:700;margin:14px 0 4px}
 body::before{content:"";position:fixed;top:0;left:0;right:0;height:env(safe-area-inset-top);background:#2a1247;z-index:2;pointer-events:none}
 html.day body::before{background:#a98be8}html.day .top{background:linear-gradient(#a98be8 env(safe-area-inset-top),#f6f1ff)}
@@ -57,13 +57,13 @@ html,html.day,html body,html.day body,html dialog,html.day dialog,html .top,html
 .logo{font:700 68px "Snell Roundhand","Segoe Script",cursive;text-align:center;margin:28px 0;color:transparent;-webkit-text-stroke:1.5px var(--v)}
 .car{display:flex;gap:14px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:8px}.car .it{flex:0 0 68%;scroll-snap-align:center;text-align:center;font-size:18px}.car .cv{border-radius:14px}
 .car .it:first-child{margin-left:16%}.car .it:last-child{margin-right:16%}
-.tabs{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(10px + env(safe-area-inset-bottom));margin:0;z-index:3;border:1px solid #8b3dff55}
+.tabs{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(10px + env(safe-area-inset-bottom));margin:0;z-index:3;border:1px solid color-mix(in srgb,var(--v) 35%,transparent)}
 .logo{font:700 50px "Bradley Hand","Segoe Print",cursive;margin:8px 0 28px;-webkit-text-stroke:1.3px var(--v)}
 #gear{position:absolute;top:calc(env(safe-area-inset-top) + 8px);right:14px;line-height:0;border-radius:50%;padding:10px;z-index:1}
 #home{padding-top:9vh}#home:not([hidden]),#lib:not([hidden]){animation:up .35s ease-out}
-.car{gap:0;scrollbar-width:none}.car::-webkit-scrollbar{display:none}.car .it{flex:0 0 100%;scroll-snap-stop:always}.car .it:first-child,.car .it:last-child{margin:0}.car .cv{width:68%;margin:auto;box-shadow:0 10px 30px #8b3dff40}
+.car{gap:0;scrollbar-width:none}.car::-webkit-scrollbar{display:none}.car .it{flex:0 0 100%;scroll-snap-stop:always}.car .it:first-child,.car .it:last-child{margin:0}.car .cv{width:68%;margin:auto;box-shadow:0 10px 30px color-mix(in srgb,var(--v) 25%,transparent)}
 .nav{display:flex;align-items:center;justify-content:space-between}.nav button{font-size:28px;line-height:1;border-radius:50%;width:48px;height:48px;padding:0}
-.dots{display:flex;gap:8px}.dots i{width:8px;height:8px;border-radius:4px;background:#8b3dff55;transition:width .3s,background .3s}.dots i.on{width:22px;background:var(--v)}
+.dots{display:flex;gap:8px}.dots i{width:8px;height:8px;border-radius:4px;background:color-mix(in srgb,var(--v) 35%,transparent);transition:width .3s,background .3s}.dots i.on{width:22px;background:var(--v)}
 .fo{animation:up .3s ease-out backwards}.grid .it,.list .it{animation:up .3s ease-out backwards}
 body{padding-top:calc(env(safe-area-inset-top) + 8px)}#gear{top:calc(env(safe-area-inset-top) + 8px)}
 h1.logo,h2.logo{font-size:36px;line-height:44px;text-align:left;margin:0 56px 12px 0}#home{padding-top:0}.car{margin-top:6vh}.car .cv{width:auto;max-width:80%;height:44vh}
@@ -74,13 +74,17 @@ html.still,html.still body{overflow:hidden;height:100%;min-height:0;overscroll-b
 .rk span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .en{display:flex;align-items:center;gap:6px;border-left:5px solid;background:var(--c);border-radius:10px;padding:8px;margin:8px 0;animation:up .25s ease-out}.en img{width:32px;height:46px;object-fit:cover}.en span{flex:1;min-width:0}.en button{padding:6px 10px}
 body>.ask button{animation:up .25s ease-out backwards}body>.ask button+button{animation-delay:.07s}
+.fo,.it,.rk,.en{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}.it img,.en img{pointer-events:none}
+.it.drag,.rk.drag,.en.drag{transform:scale(1.05);opacity:.8;z-index:2}
+#trash{position:fixed;left:16px;right:16px;bottom:calc(80px + env(safe-area-inset-bottom));z-index:6;padding:18px;text-align:center;border-radius:16px;background:#c81e34;color:#fff;animation:up .2s ease-out}#trash.over{background:#ff4d5e;outline:3px solid #fff}
+html body>.ask.pick{background:var(--bg,#000)}.pick .p{flex:0 1 30%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;font-size:24px}.pick .p svg{width:64px;height:64px}
 </style></head><body><button id="gear" aria-label="Paramètres"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3.5"/><circle cx="12" cy="12" r="7"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M5 19l2-2M17 7l2-2"/></svg></button><div class="tabs">
 <button data-tab="home" aria-label="Accueil"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M3 11l9-8 9 8v10h-6v-6H9v6H3z"/></svg></button>
 <button data-tab="lib" aria-label="Métalist"><svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><path d="M5 6h3v13H5zM10 3h3v16h-3zM15 8h3v11h-3zM3 20h18v2H3z"/></svg></button>
 <button id="add" aria-label="Créer"><svg width="24" height="24" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path d="M12 4v16M4 12h16"/></svg></button>
 <button data-tab="rank" aria-label="Classements"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M7 4h10v6a5 5 0 01-10 0zM7 6H3c0 4 2 5 4 5M17 6h4c0 4-2 5-4 5M12 15v5M8 20h8"/></svg></button></div>
 <div id="home"></div><div id="rank" hidden><h1 class="logo">Classement</h1><input id="rq" type="search" placeholder="Chercher un classement">
-<div class="row"><select id="rsort" style="width:auto"><option value="new">Ajout récent</option><option value="mod">Modifié récemment</option><option value="az">A → Z</option><option value="za">Z → A</option></select></div><div id="rlist"></div></div><div id="lib" hidden>
+<div class="row"><select id="rsort" style="width:auto"><option value="perso">Personnalisé</option><option value="new" selected>Ajout récent</option><option value="mod">Modifié récemment</option><option value="az">A → Z</option><option value="za">Z → A</option></select></div><div id="rlist"></div></div><div id="lib" hidden>
 <h1 class="logo">Métalist</h1><div class="m" id="count"></div><div class="m" id="last"></div>
 <div class="row" id="nav"></div><input id="q" type="search" placeholder="Chercher un titre">
 <div class="row"><select id="sort" style="width:auto"></select><button id="stats">Statistiques</button><button id="rand">Je reprends quoi ?</button><button id="group"></button><button id="view"></button></div>
@@ -88,7 +92,7 @@ body>.ask button{animation:up .25s ease-out backwards}body>.ask button+button{an
 </div><input id="file" type="file" accept=".json" hidden><dialog id="d"></dialog>
 <script>
 const $=id=>document.getElementById(id),ST=['En cours','Terminé','Prévu'],PG=['En cours','À jour','À voir'],COL=['var(--s0)','var(--s1)','var(--s2)'];
-const SORT={add:'Ajout récent',mod:'Modifié récemment',az:'A → Z',za:'Z → A',hi:'Mieux notés',lo:'Moins bien notés'};
+const SORT={perso:'Personnalisé',add:'Ajout récent',mod:'Modifié récemment',az:'A → Z',za:'Z → A',hi:'Mieux notés',lo:'Moins bien notés'};
 const CSORT={seen:'Récemment ouvertes',perso:'Personnalisé',az:'A → Z',za:'Z → A',nb:'Plus d’œuvres'};
 let S={secs:[],items:[],grid:true},sec='',fav=false,filt='',db,ok=false;
 const esc=s=>String(s??'').replace(/[&<>"]/g,c=>'&#'+c.charCodeAt(0)+';');
@@ -113,13 +117,15 @@ function blocks(a,by){const wrap=x=>`<div class="${S.grid?'grid':'list'}">${x.ma
  const m=new Map();a.forEach(i=>{const k=key(i);m.has(k)?m.get(k).push(i):m.set(k,[i])});
  return [...m].map(([k,x])=>`<h4>${esc(k)}</h4>${wrap(x)}`).join('')}
 const note=i=>i.rate?i.rate+(i.rate>1?' étoiles':' étoile'):'Sans note';
-let tab='home',picks={};
+let tab='home';
 function renderHome(){
+ document.documentElement.style.setProperty('--v',S.accent||'#8b3dff');
  $('home').hidden=tab!='home';$('lib').hidden=tab!='lib';$('rank').hidden=tab!='rank';document.documentElement.classList.toggle('still',tab=='home');renderRank();
  document.querySelectorAll('[data-tab]').forEach(b=>b.className=b.dataset.tab==tab?'on':'');
- const key=i=>picks[i.id]??=Math.random(),mix=f=>S.items.filter(i=>i.st!='Prévu'&&f(i)).sort((x,y)=>key(x)-key(y));
+ if(ok&&(!S.pick||Date.now()-S.pick.t>=72e5)){S.pick={t:Date.now(),k:{}};idx=0}
+ let fresh=false;const key=i=>S.pick?.k[i.id]??(fresh=true,S.pick?(S.pick.k[i.id]=Math.random()):0),mix=f=>S.items.filter(i=>i.st!='Prévu'&&f(i)).sort((x,y)=>key(x)-key(y));
  const cur=i=>prog(i)=='En cours'||(i.st=='En cours'&&prog(i)!='À voir');
- const a=[...mix(cur).slice(0,7),...mix(i=>prog(i)=='À voir').slice(0,1)];
+ const a=[...mix(cur).slice(0,7),...mix(i=>prog(i)=='À voir').slice(0,1)];if(fresh)save();
  $('home').innerHTML=`<h2 class="logo">Suggestions</h2>`+(a.length?`<div class="car">${a.map(i=>`<div class="it" data-id="${i.id}">${i.img?`<img class="cv" src="${esc(i.img)}" alt="">`:'<div class="cv"></div>'}<p>${esc(i.title)}<br><span class="m">${pgTag(i)}</span></p></div>`).join('')}</div>
 <div class="nav"><button data-go="-1" aria-label="Précédent">‹</button><div class="dots">${a.map(()=>'<i></i>').join('')}</div><button data-go="1" aria-label="Suivant">›</button></div>`:'<p class="m" style="text-align:center">Aucune suggestion pour l’instant : il faut une œuvre « En cours » ou « À voir ».</p>');
  const car=$('home').querySelector('.car');if(!car)return;
@@ -129,36 +135,38 @@ function renderHome(){
 }
 let idx=0,last=Date.now();
 function go(n){const car=$('home').querySelector('.car');if(!car)return;const len=car.children.length;car.scrollTo({left:(idx+n+len)%len*car.clientWidth,behavior:'smooth'})}
-setInterval(()=>{if(tab!='home'||$('d').open||document.hidden)last=Date.now();else if(Date.now()-last>=3000){last=Date.now();go(1)}},500);
+setInterval(()=>{if(tab!='home'||$('d').open||document.hidden)last=Date.now();else if(S.pick&&Date.now()-S.pick.t>=72e5)renderHome();else if(Date.now()-last>=3000){last=Date.now();go(1)}},500);
 const ranks=()=>S.ranks||=[];
-function renderRank(){const q=$('rq').value.toLowerCase(),by=$('rsort').value,az=(a,b)=>a.name.localeCompare(b.name,'fr');
- const l=ranks().filter(r=>r.name.toLowerCase().includes(q)).sort({new:(a,b)=>b.id-a.id,mod:(a,b)=>b.mod-a.mod,az,za:(a,b)=>az(b,a)}[by]);
+function renderRank(){$('rsort').value=S.rsort||'new';const q=$('rq').value.toLowerCase(),by=$('rsort').value,az=(a,b)=>a.name.localeCompare(b.name,'fr');
+ const l=ranks().filter(r=>r.name.toLowerCase().includes(q)).sort({perso:()=>0,new:(a,b)=>b.id-a.id,mod:(a,b)=>b.mod-a.mod,az,za:(a,b)=>az(b,a)}[by]);
  $('rlist').innerHTML=l.map(r=>`<button class="rk" data-rank="${+r.id}" style="border-color:${esc(r.color)}"><b>${esc(r.name)}</b>${entries(r).slice(0,3).map((e,n)=>`<span class="m">${n+1}. ${esc(e.title)}</span>`).join('')}</button>`).join('')||'<p class="m">Aucun classement. Touche + pour en créer un.</p>'}
 const entries=r=>r.items.map(e=>e.w?S.items.find(i=>i.id==e.w):{title:e.t}).filter(Boolean);
-function choose(){const a=document.createElement('div');a.className='ask';a.innerHTML='<button class="p">Métalist</button><button class="p">Classement</button><button>Annuler</button>';
- [...a.children].forEach((b,n)=>b.onclick=e=>{e.stopPropagation();a.remove();if(n==0)S.secs.length?edit():sett();if(n==1)rankForm()});a.onclick=e=>{e.stopPropagation();a.remove()};document.body.append(a)}
+function choose(){const a=document.createElement('div');a.className='ask pick';const icon=t=>document.querySelector(`[data-tab="${t}"]`).innerHTML;
+ a.innerHTML=`<button class="p">${icon('lib')}<span>Métalist</span></button><button class="p">${icon('rank')}<span>Classement</span></button><button>Annuler</button>`;
+ [...a.children].forEach((b,n)=>b.onclick=e=>{e.stopPropagation();a.remove();if(n==0)S.secs.length?edit():sett();if(n==1)rankForm()});a.onclick=e=>e.stopPropagation();document.body.append(a)}
 function rankForm(r){const d=$('d');d.oninput=d.onchange=null;
- d.innerHTML=`<div class="top">${back}</div><label>Nom du classement</label><input id="rn" placeholder="Le meilleur anime" value="${esc(r?.name)}"><label>Couleur de la bordure</label><input id="rc" type="color" style="height:48px" value="${esc(r?.color||'#8b3dff')}"><div class="row"><button class="p" data-a="ok">Enregistrer</button></div>`;
+ d.innerHTML=`<div class="top">${back}</div><label>Nom du classement</label><input id="rn" placeholder="Ex : qui est le plus fort ?" value="${esc(r?.name)}"><label>Couleur de la bordure</label><input id="rc" type="color" style="height:48px" value="${esc(r?.color||'#8b3dff')}"><div class="row"><button class="p" data-a="ok">Enregistrer</button></div>`;
  const snap=()=>$('rn').value+$('rc').value,start=snap(),quit=()=>{if(r)rankView(r.id);else{d.close();render()}};
  const done=()=>{const name=$('rn').value.trim();if(!name)return alert('Donne un nom au classement.');let t=r;if(!t){t={id:Date.now(),items:[]};ranks().push(t)}t.name=name;t.color=$('rc').value;t.mod=Date.now();save('classement '+name);render();rankView(t.id)};
  d.onclick=e=>{const a=e.target.dataset.a;if(a=='ok')done();if(a=='no')leave(snap()!=start,done,quit)};open_()}
 function rankView(id){const r=ranks().find(r=>r.id==id),d=$('d');d.oninput=d.onchange=null;
- const draw=()=>{r.items=r.items.filter(e=>!e.w||S.items.some(i=>i.id==e.w));const y=d.scrollTop;
-  d.innerHTML=`<div class="top">${back}<button data-a="edit">Réglages</button></div><h2>${esc(r.name)}</h2>${entries(r).map((e,n)=>`<div class="en" style="border-color:${esc(r.color)}"><b>${n+1}</b>${e.img?`<img src="${esc(e.img)}" alt="">`:''}<span>${esc(e.title)}</span><button data-up="${n}" aria-label="Monter">↑</button><button data-down="${n}" aria-label="Descendre">↓</button><button data-del="${n}" aria-label="Retirer">✕</button></div>`).join('')}
-<label>Ajouter une œuvre de Métalist</label><select id="pick"><option value="">Choisir</option>${S.items.filter(i=>!r.items.some(e=>e.w==i.id)).sort((a,b)=>a.title.localeCompare(b.title,'fr')).map(i=>`<option value="${+i.id}">${esc(i.title)}</option>`).join('')}</select>
+ let cat='';const draw=()=>{r.items=r.items.filter(e=>!e.w||S.items.some(i=>i.id==e.w));const y=d.scrollTop;
+  d.innerHTML=`<div class="top">${back}<button data-a="edit">Réglages</button></div><h2>${esc(r.name)}</h2><div>${entries(r).map((e,n)=>`<div class="en" data-n="${n}" style="border-color:${esc(r.color)}"><b>${n+1}</b>${e.img?`<img src="${esc(e.img)}" alt="">`:''}<span>${esc(e.title)}</span></div>`).join('')}</div>
+<p class="m">Reste appuyé pour déplacer ou supprimer.</p><label>Ajouter depuis Métalist : catégorie</label><select id="pcat"><option value="">Choisir</option>${S.secs.map(s=>`<option ${s==cat?'selected':''}>${esc(s)}</option>`).join('')}</select>
+${cat?`<label>Œuvre</label><select id="pick"><option value="">Choisir</option>${S.items.filter(i=>i.sec==cat&&!r.items.some(e=>e.w==i.id)).sort((a,b)=>a.title.localeCompare(b.title,'fr')).map(i=>`<option value="${+i.id}">${esc(i.title)}</option>`).join('')}</select>`:''}
 <label>Ou écrire un nom</label><div class="row"><input id="free" style="flex:1"><button class="p" data-a="free">Ajouter</button></div><div class="row"><button data-a="del">Supprimer le classement</button></div>`;d.scrollTop=y};
  const changed=()=>{r.mod=Date.now();save('classement '+r.name);draw()};
- d.onchange=e=>{if(e.target.id=='pick'&&e.target.value){r.items.push({w:+e.target.value});changed()}};
- d.onclick=e=>{const x=e.target.dataset,move=(n,k)=>{if(r.items[n+k]){[r.items[n],r.items[n+k]]=[r.items[n+k],r.items[n]];changed()}};
-  if(x.up)move(+x.up,-1);if(x.down)move(+x.down,1);if(x.del){r.items.splice(+x.del,1);changed()}
+ d.onchange=e=>{if(e.target.id=='pcat'){cat=e.target.value;draw()}if(e.target.id=='pick'&&e.target.value){r.items.push({w:+e.target.value});changed()}};
+ d.onclick=e=>{const x=e.target.dataset;
   if(x.a=='free'){const t=$('free').value.trim();if(t){r.items.push({t});changed()}}
   if(x.a=='edit')rankForm(r);if(x.a=='no'){d.close();render()}
   if(x.a=='del'&&confirm('Supprimer ce classement ?')){S.ranks=S.ranks.filter(a=>a!=r);save('classement '+r.name+' (supprimé)');d.close();render()}};
- draw();open_()}
+ current={r,draw:changed};draw();open_()}
 function settings(){const d=$('d');d.oninput=d.onchange=null;
- d.innerHTML=`<div class="top">${back}</div><h2>Paramètres</h2><button class="fo" data-a="exp">Sauvegarder</button><button class="fo" data-a="imp">Restaurer</button>`;
+ d.innerHTML=`<div class="top">${back}</div><h2>Paramètres</h2><button class="fo" data-a="exp">Sauvegarder</button><button class="fo" data-a="imp">Restaurer</button><label>Couleur secondaire</label><input id="acc" type="color" style="height:48px" value="${esc(S.accent||'#8b3dff')}"><div class="row"><button class="p" data-a="color">Sauvegarder la couleur</button></div>`;
  d.onclick=e=>{const a=e.target.dataset.a;
   if(a=='no')d.close();
+  if(a=='color'){S.accent=$('acc').value;save();render();d.close()}
   if(a=='imp'){d.close();$('file').click()}
   if(a=='exp'){const f=new File([JSON.stringify(S)],'metalist-sauvegarde.json',{type:'application/json'});
    if(navigator.canShare?.({files:[f]}))navigator.share({files:[f]}).catch(()=>{});else{const l=document.createElement('a');l.href=URL.createObjectURL(f);l.download=f.name;l.click()}}};
@@ -177,7 +185,7 @@ function render(){
  $('group').textContent=S.group=='pg'?'Groupé : ma progression':'Groupé : statut';
  $('view').textContent=S.grid?'Voir en liste':'Voir en grille';$('fav').className=fav?'on':'';
  const az=(a,b)=>a.title.localeCompare(b.title,'fr');
- const cmp={add:(a,b)=>b.id-a.id,mod:(a,b)=>(b.mod||b.id)-(a.mod||a.id),az,za:(a,b)=>az(b,a),hi:(a,b)=>!!b.fav-!!a.fav||(b.rate||0)-(a.rate||0)||az(a,b),lo:(a,b)=>(a.rate||9)-(b.rate||9)||az(a,b)}[by];
+ const cmp={perso:(a,b)=>(a.pos??-1)-(b.pos??-1)||b.id-a.id,add:(a,b)=>b.id-a.id,mod:(a,b)=>(b.mod||b.id)-(a.mod||a.id),az,za:(a,b)=>az(b,a),hi:(a,b)=>!!b.fav-!!a.fav||(b.rate||0)-(a.rate||0)||az(a,b),lo:(a,b)=>(a.rate||9)-(b.rate||9)||az(a,b)}[by];
  const l=all.filter(i=>(!fav||i.fav)&&(i.title+'\n'+(i.alt||'')).toLowerCase().includes(q)).sort(cmp);
  $('list').innerHTML=home?cats().map(s=>{const a=S.items.filter(i=>i.sec==s);return `<button class="fo" style="border-left-color:${esc(conf(s).color)}" data-sec="${esc(s)}">${esc(s)}<div class="m">${a.length} œuvre(s)</div></button>`}).join('')
  :groups.map((t,n)=>{if(filt&&t!=filt)return'';const a=l.filter(i=>(S.group=='pg'?prog(i):i.st)==t);return `<h3>${tag(n,t+' ('+a.length+')')}</h3>${blocks(a,by)}`}).join('');
@@ -226,7 +234,7 @@ ${counted(w)?'':`<label>Ma progression</label><select data-k="pg">${opt(PG,prog(
  const done=()=>{if(!w.title.trim()||!w.st)return alert('Ajoute un titre et choisis un statut.');
   w.alt=alts.map(t=>t.trim()).filter(Boolean).join('\n');
   const norm=t=>t.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').trim(),names=i=>[i.title,...(i.alt||'').split('\n')].map(norm).filter(Boolean),mine=names(w);
-  const twin=(!o||names(o).join()!=mine.join())&&S.items.find(i=>i.id!=w.id&&names(i).some(n=>mine.includes(n)));
+  const twin=(!o||o.sec!=w.sec||names(o).join()!=mine.join())&&S.items.find(i=>i.id!=w.id&&i.sec==w.sec&&names(i).some(n=>mine.includes(n)));
   if(twin&&!confirm('« '+twin.title+' » porte déjà ce titre ('+twin.sec+'). Enregistrer quand même ?'))return;
   w.mod=Date.now();
   if(count()!=c0||(w.pg&&w.pg!=o?.pg))w.pd=w.mod;
@@ -278,15 +286,31 @@ document.body.addEventListener('click',e=>{if(!ok||moved||e.target.closest('dial
  if(b.id=='view'){S.grid=!S.grid;save()}if(b.id=='group'){S.group=S.group=='pg'?'st':'pg';save()}if(b.id=='fav')fav=!fav;
  if(b.id=='gear')return settings();
  render();anim()});
-$('q').oninput=render;$('rq').oninput=renderRank;$('rsort').onchange=renderRank;
+$('q').oninput=render;$('rq').oninput=renderRank;$('rsort').onchange=e=>{S.rsort=e.target.value;save();renderRank()};
 $('filt').onchange=e=>{filt=e.target.value;render();anim()};
 $('sort').onchange=e=>{const t=e.target;if(t.dataset.home){S.csort=t.value;if(t.value=='perso')alert('Reste appuyé sur une catégorie, puis fais-la glisser.')}else S.sort=t.value;save();render()};
-let hold,drag,moved=false;const L=$('list');
-L.addEventListener('touchstart',e=>{moved=false;const f=e.target.closest('.fo');if(f)hold=setTimeout(()=>{drag=f;moved=true;f.classList.add('drag')},400)},{passive:true});
-L.addEventListener('touchmove',e=>{if(!drag)return clearTimeout(hold);e.preventDefault();const p=e.touches[0],f=document.elementFromPoint(p.clientX,p.clientY)?.closest('.fo');
- if(f&&f!=drag){const a=[...L.children];L.insertBefore(drag,a.indexOf(f)>a.indexOf(drag)?f.nextSibling:f)}},{passive:false});
-const drop=()=>{clearTimeout(hold);if(!drag)return;drag.classList.remove('drag');drag=null;const a=[...L.querySelectorAll('.fo')].map(f=>f.dataset.sec);if(a.join('\n')!=cats().join('\n')){S.secs=a;S.csort='perso';save();render()}setTimeout(()=>moved=false,300)};
-L.addEventListener('touchend',drop);L.addEventListener('touchcancel',drop);L.addEventListener('contextmenu',e=>e.preventDefault());
+let hold,drag,trash,sx,sy,moved=false,current;
+function sortable(root,sel,done,remove){
+ root.addEventListener('touchstart',e=>{moved=false;const f=e.target.closest(sel);if(!f)return;sx=e.touches[0].clientX;sy=e.touches[0].clientY;
+  hold=setTimeout(()=>{drag=f;moved=true;f.classList.add('drag');trash=document.createElement('div');trash.id='trash';trash.textContent='✕ Supprimer';(f.closest('dialog')||document.body).append(trash)},400)},{passive:true});
+ root.addEventListener('touchmove',e=>{const p=e.touches[0];if(!drag){if(Math.hypot(p.clientX-sx,p.clientY-sy)>8)clearTimeout(hold);return}
+  if(!drag.matches(sel))return;e.preventDefault();const t=document.elementFromPoint(p.clientX,p.clientY);trash.classList.toggle('over',t==trash);
+  const f=t?.closest(sel);if(f&&f!=drag&&f.parentNode==drag.parentNode){const a=[...f.parentNode.children];f.parentNode.insertBefore(drag,a.indexOf(f)>a.indexOf(drag)?f.nextSibling:f)}},{passive:false});
+ const end=e=>{clearTimeout(hold);if(!drag||!drag.matches(sel))return;const el=drag,bin=trash.classList.contains('over')&&e.type=='touchend';drag=null;trash.remove();el.classList.remove('drag');
+  if(bin)remove(el);else done(el);render();setTimeout(()=>moved=false,300)};
+ root.addEventListener('touchend',end);root.addEventListener('touchcancel',end);root.addEventListener('contextmenu',e=>{if(e.target.closest(sel))e.preventDefault()})}
+const ids=(root,sel,key)=>[...root.querySelectorAll(sel)].map(f=>f.dataset[key]);
+const order=(a,list,id)=>{const n=x=>{const i=list.indexOf(String(id(x)));return i<0?1e9:i};return[...a].sort((x,y)=>n(x)-n(y))};
+const L=$('list'),R=$('rlist');
+sortable(L,'.fo',()=>{const a=ids(L,'.fo','sec');if(a.join('\n')!=cats().join('\n')){S.secs=order(S.secs,a,s=>s);S.csort='perso';save()}},
+ el=>{const s=el.dataset.sec,n=S.items.filter(i=>i.sec==s).length;if(confirm('Supprimer la catégorie « '+s+' »'+(n?' et ses '+n+' œuvre(s)':'')+' ?')){S.items=S.items.filter(i=>i.sec!=s);S.secs=S.secs.filter(c=>c!=s);save('catégorie '+s+' (supprimée)')}});
+sortable(L,'.it',el=>{const a=ids(el.parentNode,'.it','id'),before=[...a].sort().join(),all=ids(L,'.it','id');
+  const was=S.items.filter(i=>a.includes(String(i.id)));if(!before||!was.length)return;all.forEach((id,n)=>{const o=S.items.find(i=>i.id==id);if(o)o.pos=n});S.sort='perso';save()},
+ el=>{const o=S.items.find(i=>i.id==el.dataset.id);if(o&&confirm('Supprimer « '+o.title+' » ?')){S.items=S.items.filter(i=>i!=o);save(o.title+' (supprimée)')}});
+sortable(R,'.rk',()=>{const a=ids(R,'.rk','rank');S.ranks=order(ranks(),a,r=>r.id);S.rsort='perso';save()},
+ el=>{const r=ranks().find(r=>r.id==el.dataset.rank);if(confirm('Supprimer le classement « '+r.name+' » ?')){S.ranks=S.ranks.filter(x=>x!=r);save('classement '+r.name+' (supprimé)')}});
+sortable($('d'),'.en',()=>{const {r,draw}=current;r.items=ids($('d'),'.en','n').map(n=>r.items[n]);draw()},
+ el=>{const {r,draw}=current;if(confirm('Retirer du classement ?'))r.items.splice(+el.dataset.n,1);draw()});
 $('file').onchange=async e=>{try{const n=JSON.parse(await e.target.files[0].text());if(!Array.isArray(n.items)||!Array.isArray(n.secs))throw 0;if(confirm('Remplacer ta bibliothèque par cette sauvegarde ?')){n.items.forEach(i=>{i.id=Number(i.id);i.rate=Math.min(5,Math.max(0,Math.round(i.rate)||0))});S=n;sec='';save();render()}}catch{alert('Ce fichier n’est pas une sauvegarde Métalist.')}e.target.value=''};
 const theme=()=>{const n=new Date().getHours(),day=n>=6&&n<18,e=document.documentElement;e.classList.toggle('day',day);e.style.setProperty('--bg',day?'#fff':'#000')};
 theme();setInterval(theme,60000);document.addEventListener('visibilitychange',theme);
