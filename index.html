@@ -65,14 +65,26 @@ html,html.day,html body,html.day body,html dialog,html.day dialog,html .top,html
 .nav{display:flex;align-items:center;justify-content:space-between}.nav button{font-size:28px;line-height:1;border-radius:50%;width:48px;height:48px;padding:0}
 .dots{display:flex;gap:8px}.dots i{width:8px;height:8px;border-radius:4px;background:#8b3dff55;transition:width .3s,background .3s}.dots i.on{width:22px;background:var(--v)}
 .fo{animation:up .3s ease-out backwards}.grid .it,.list .it{animation:up .3s ease-out backwards}
+body{padding-top:calc(env(safe-area-inset-top) + 8px)}#gear{top:calc(env(safe-area-inset-top) + 8px)}
+h1.logo,h2.logo{font-size:36px;line-height:44px;text-align:left;margin:0 56px 12px 0}#home{padding-top:0}.car{margin-top:6vh}.car .cv{width:auto;max-width:80%;height:44vh}
+html.still,html.still body{overflow:hidden;height:100%;min-height:0;overscroll-behavior:none;touch-action:pan-x}
+.tabs button{padding:8px 18px}#add{position:static;width:auto;height:auto;padding:8px 18px;font-size:0;color:var(--v)}
+#rank:not([hidden]){animation:up .35s ease-out}#rlist{display:grid;grid-template-columns:1fr 1fr;gap:12px}#rlist>p{grid-column:1/-1}
+.rk{aspect-ratio:5/6;min-width:0;border:3px solid;border-radius:16px;display:flex;flex-direction:column;justify-content:center;gap:4px;overflow:hidden;animation:up .3s ease-out backwards}
+.rk span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.en{display:flex;align-items:center;gap:6px;border-left:5px solid;background:var(--c);border-radius:10px;padding:8px;margin:8px 0;animation:up .25s ease-out}.en img{width:32px;height:46px;object-fit:cover}.en span{flex:1;min-width:0}.en button{padding:6px 10px}
+body>.ask button{animation:up .25s ease-out backwards}body>.ask button+button{animation-delay:.07s}
 </style></head><body><button id="gear" aria-label="Paramètres"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3.5"/><circle cx="12" cy="12" r="7"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M5 19l2-2M17 7l2-2"/></svg></button><div class="tabs">
 <button data-tab="home" aria-label="Accueil"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M3 11l9-8 9 8v10h-6v-6H9v6H3z"/></svg></button>
-<button data-tab="lib" aria-label="Métalist"><svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><path d="M5 6h3v13H5zM10 3h3v16h-3zM15 8h3v11h-3zM3 20h18v2H3z"/></svg></button></div>
-<div id="home"></div><div id="lib" hidden>
-<h1>Métalist</h1><div class="m" id="count"></div><div class="m" id="last"></div>
+<button data-tab="lib" aria-label="Métalist"><svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><path d="M5 6h3v13H5zM10 3h3v16h-3zM15 8h3v11h-3zM3 20h18v2H3z"/></svg></button>
+<button id="add" aria-label="Créer"><svg width="24" height="24" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path d="M12 4v16M4 12h16"/></svg></button>
+<button data-tab="rank" aria-label="Classements"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M7 4h10v6a5 5 0 01-10 0zM7 6H3c0 4 2 5 4 5M17 6h4c0 4-2 5-4 5M12 15v5M8 20h8"/></svg></button></div>
+<div id="home"></div><div id="rank" hidden><h1 class="logo">Classement</h1><input id="rq" type="search" placeholder="Chercher un classement">
+<div class="row"><select id="rsort" style="width:auto"><option value="new">Ajout récent</option><option value="mod">Modifié récemment</option><option value="az">A → Z</option><option value="za">Z → A</option></select></div><div id="rlist"></div></div><div id="lib" hidden>
+<h1 class="logo">Métalist</h1><div class="m" id="count"></div><div class="m" id="last"></div>
 <div class="row" id="nav"></div><input id="q" type="search" placeholder="Chercher un titre">
 <div class="row"><select id="sort" style="width:auto"></select><button id="stats">Statistiques</button><button id="rand">Je reprends quoi ?</button><button id="group"></button><button id="view"></button></div>
-<div class="row"><button id="fav">Favoris</button><select id="filt" style="width:auto"></select></div><div id="list"></div><button id="add" class="p" aria-label="Ajouter une œuvre">+</button>
+<div class="row"><button id="fav">Favoris</button><select id="filt" style="width:auto"></select></div><div id="list"></div>
 </div><input id="file" type="file" accept=".json" hidden><dialog id="d"></dialog>
 <script>
 const $=id=>document.getElementById(id),ST=['En cours','Terminé','Prévu'],PG=['En cours','À jour','À voir'],COL=['var(--s0)','var(--s1)','var(--s2)'];
@@ -103,7 +115,7 @@ function blocks(a,by){const wrap=x=>`<div class="${S.grid?'grid':'list'}">${x.ma
 const note=i=>i.rate?i.rate+(i.rate>1?' étoiles':' étoile'):'Sans note';
 let tab='home',picks={};
 function renderHome(){
- $('home').hidden=tab!='home';$('lib').hidden=tab=='home';
+ $('home').hidden=tab!='home';$('lib').hidden=tab!='lib';$('rank').hidden=tab!='rank';document.documentElement.classList.toggle('still',tab=='home');renderRank();
  document.querySelectorAll('[data-tab]').forEach(b=>b.className=b.dataset.tab==tab?'on':'');
  const key=i=>picks[i.id]??=Math.random(),mix=f=>S.items.filter(i=>i.st!='Prévu'&&f(i)).sort((x,y)=>key(x)-key(y));
  const cur=i=>prog(i)=='En cours'||(i.st=='En cours'&&prog(i)!='À voir');
@@ -118,6 +130,31 @@ function renderHome(){
 let idx=0,last=Date.now();
 function go(n){const car=$('home').querySelector('.car');if(!car)return;const len=car.children.length;car.scrollTo({left:(idx+n+len)%len*car.clientWidth,behavior:'smooth'})}
 setInterval(()=>{if(tab!='home'||$('d').open||document.hidden)last=Date.now();else if(Date.now()-last>=3000){last=Date.now();go(1)}},500);
+const ranks=()=>S.ranks||=[];
+function renderRank(){const q=$('rq').value.toLowerCase(),by=$('rsort').value,az=(a,b)=>a.name.localeCompare(b.name,'fr');
+ const l=ranks().filter(r=>r.name.toLowerCase().includes(q)).sort({new:(a,b)=>b.id-a.id,mod:(a,b)=>b.mod-a.mod,az,za:(a,b)=>az(b,a)}[by]);
+ $('rlist').innerHTML=l.map(r=>`<button class="rk" data-rank="${+r.id}" style="border-color:${esc(r.color)}"><b>${esc(r.name)}</b>${entries(r).slice(0,3).map((e,n)=>`<span class="m">${n+1}. ${esc(e.title)}</span>`).join('')}</button>`).join('')||'<p class="m">Aucun classement. Touche + pour en créer un.</p>'}
+const entries=r=>r.items.map(e=>e.w?S.items.find(i=>i.id==e.w):{title:e.t}).filter(Boolean);
+function choose(){const a=document.createElement('div');a.className='ask';a.innerHTML='<button class="p">Métalist</button><button class="p">Classement</button><button>Annuler</button>';
+ [...a.children].forEach((b,n)=>b.onclick=e=>{e.stopPropagation();a.remove();if(n==0)S.secs.length?edit():sett();if(n==1)rankForm()});a.onclick=e=>{e.stopPropagation();a.remove()};document.body.append(a)}
+function rankForm(r){const d=$('d');d.oninput=d.onchange=null;
+ d.innerHTML=`<div class="top">${back}</div><label>Nom du classement</label><input id="rn" placeholder="Le meilleur anime" value="${esc(r?.name)}"><label>Couleur de la bordure</label><input id="rc" type="color" style="height:48px" value="${esc(r?.color||'#8b3dff')}"><div class="row"><button class="p" data-a="ok">Enregistrer</button></div>`;
+ const snap=()=>$('rn').value+$('rc').value,start=snap(),quit=()=>{if(r)rankView(r.id);else{d.close();render()}};
+ const done=()=>{const name=$('rn').value.trim();if(!name)return alert('Donne un nom au classement.');let t=r;if(!t){t={id:Date.now(),items:[]};ranks().push(t)}t.name=name;t.color=$('rc').value;t.mod=Date.now();save('classement '+name);render();rankView(t.id)};
+ d.onclick=e=>{const a=e.target.dataset.a;if(a=='ok')done();if(a=='no')leave(snap()!=start,done,quit)};open_()}
+function rankView(id){const r=ranks().find(r=>r.id==id),d=$('d');d.oninput=d.onchange=null;
+ const draw=()=>{r.items=r.items.filter(e=>!e.w||S.items.some(i=>i.id==e.w));const y=d.scrollTop;
+  d.innerHTML=`<div class="top">${back}<button data-a="edit">Réglages</button></div><h2>${esc(r.name)}</h2>${entries(r).map((e,n)=>`<div class="en" style="border-color:${esc(r.color)}"><b>${n+1}</b>${e.img?`<img src="${esc(e.img)}" alt="">`:''}<span>${esc(e.title)}</span><button data-up="${n}" aria-label="Monter">↑</button><button data-down="${n}" aria-label="Descendre">↓</button><button data-del="${n}" aria-label="Retirer">✕</button></div>`).join('')}
+<label>Ajouter une œuvre de Métalist</label><select id="pick"><option value="">Choisir</option>${S.items.filter(i=>!r.items.some(e=>e.w==i.id)).sort((a,b)=>a.title.localeCompare(b.title,'fr')).map(i=>`<option value="${+i.id}">${esc(i.title)}</option>`).join('')}</select>
+<label>Ou écrire un nom</label><div class="row"><input id="free" style="flex:1"><button class="p" data-a="free">Ajouter</button></div><div class="row"><button data-a="del">Supprimer le classement</button></div>`;d.scrollTop=y};
+ const changed=()=>{r.mod=Date.now();save('classement '+r.name);draw()};
+ d.onchange=e=>{if(e.target.id=='pick'&&e.target.value){r.items.push({w:+e.target.value});changed()}};
+ d.onclick=e=>{const x=e.target.dataset,move=(n,k)=>{if(r.items[n+k]){[r.items[n],r.items[n+k]]=[r.items[n+k],r.items[n]];changed()}};
+  if(x.up)move(+x.up,-1);if(x.down)move(+x.down,1);if(x.del){r.items.splice(+x.del,1);changed()}
+  if(x.a=='free'){const t=$('free').value.trim();if(t){r.items.push({t});changed()}}
+  if(x.a=='edit')rankForm(r);if(x.a=='no'){d.close();render()}
+  if(x.a=='del'&&confirm('Supprimer ce classement ?')){S.ranks=S.ranks.filter(a=>a!=r);save('classement '+r.name+' (supprimé)');d.close();render()}};
+ draw();open_()}
 function settings(){const d=$('d');d.oninput=d.onchange=null;
  d.innerHTML=`<div class="top">${back}</div><h2>Paramètres</h2><button class="fo" data-a="exp">Sauvegarder</button><button class="fo" data-a="imp">Restaurer</button>`;
  d.onclick=e=>{const a=e.target.dataset.a;
@@ -144,7 +181,6 @@ function render(){
  const l=all.filter(i=>(!fav||i.fav)&&(i.title+'\n'+(i.alt||'')).toLowerCase().includes(q)).sort(cmp);
  $('list').innerHTML=home?cats().map(s=>{const a=S.items.filter(i=>i.sec==s);return `<button class="fo" style="border-left-color:${esc(conf(s).color)}" data-sec="${esc(s)}">${esc(s)}<div class="m">${a.length} œuvre(s)</div></button>`}).join('')
  :groups.map((t,n)=>{if(filt&&t!=filt)return'';const a=l.filter(i=>(S.group=='pg'?prog(i):i.st)==t);return `<h3>${tag(n,t+' ('+a.length+')')}</h3>${blocks(a,by)}`}).join('');
- $('add').hidden=!S.secs.length;
  if(!S.secs.length){$('nav').innerHTML='';$('list').innerHTML='<div style="text-align:center;padding:18vh 0"><p>Crée une catégorie pour commencer à ajouter une œuvre.</p><button class="p" data-new>Créer une catégorie</button></div>'}
 }
 const back='<button class="back" data-a="no" aria-label="Retour">←</button>';
@@ -234,14 +270,15 @@ document.body.addEventListener('click',e=>{if(!ok||moved||e.target.closest('dial
  if(x.id)return view(x.id);
  if(b.id=='stats')return stats();
  if(b.id=='rand'){const a=S.items.filter(i=>i.st!='Prévu'&&prog(i)=='À voir');return a.length?view(a[Math.floor(Math.random()*a.length)].id):alert('Aucune œuvre « À voir » pour le moment.')}
- if(b.id=='add')return edit();
+ if(b.id=='add')return choose();
+ if(x.rank)return rankView(+x.rank);
  if('new'in x)return sett();if('ren'in x)return sett(sec);
  if('sec'in x){sec=x.sec;fav=false;filt='';if(sec){(S.seen||={})[sec]=Date.now();save()}scrollTo(0,0)}
  if('rm'in x){if(S.items.some(i=>i.sec==sec))alert('Déplace ou supprime d’abord les œuvres de cette catégorie.');else if(confirm('Supprimer cette catégorie ?')){S.secs=S.secs.filter(s=>s!=sec);const n=sec;sec='';save('catégorie '+n+' (supprimée)')}}
  if(b.id=='view'){S.grid=!S.grid;save()}if(b.id=='group'){S.group=S.group=='pg'?'st':'pg';save()}if(b.id=='fav')fav=!fav;
  if(b.id=='gear')return settings();
  render();anim()});
-$('q').oninput=render;
+$('q').oninput=render;$('rq').oninput=renderRank;$('rsort').onchange=renderRank;
 $('filt').onchange=e=>{filt=e.target.value;render();anim()};
 $('sort').onchange=e=>{const t=e.target;if(t.dataset.home){S.csort=t.value;if(t.value=='perso')alert('Reste appuyé sur une catégorie, puis fais-la glisser.')}else S.sort=t.value;save();render()};
 let hold,drag,moved=false;const L=$('list');
